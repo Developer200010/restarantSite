@@ -14,7 +14,8 @@
     voucher_issued: 'Voucher issued', redeemed: 'Redeemed', cancelled: 'Cancelled', refunded: 'Refunded',
     complimentary_created: 'Complimentary voucher created', settings_changed: 'Settings changed',
     amounts_added: 'Amounts added', amounts_updated: 'Amounts updated', amounts_removed: 'Amounts removed',
-    default_validity_changed: 'Default validity changed'
+    default_validity_changed: 'Default validity changed',
+    link_viewed: 'Customer link copied', link_reissued: 'New customer link created'
   };
   var VIEWS = {
     overview: ['Dashboard', 'Overview'],
@@ -104,7 +105,8 @@
       .then(function () { SospiriAuthUI.busy(false); });
   });
   $('logoutBtn').addEventListener('click', function () {
-    SospiriApi.post('/api/staff/logout').catch(function () {}).then(function () { showLogin(''); });
+    SospiriBusy.run($('logoutBtn'), 'Signing out\u2026', SospiriApi.post('/api/staff/logout').catch(function () {}))
+      .then(function () { showLogin(''); });
   });
 
   /* ---------- Routing: #view or #vouchers/<id> ---------- */
@@ -134,18 +136,18 @@
     if (r.id) openDrawer(r.id); else $('drawer').hidden = true;
   }
   function load(view) {
-    if (view === 'overview') loadOverview();
-    else if (view === 'vouchers') loadVouchers();
-    else if (view === 'redemptions') loadRedemptions();
-    else if (view === 'settings') loadSettings();
-    else if (view === 'audit') loadAudit();
+    if (view === 'overview') return loadOverview();
+    if (view === 'vouchers') return loadVouchers();
+    if (view === 'redemptions') return loadRedemptions();
+    if (view === 'settings') return loadSettings();
+    if (view === 'audit') return loadAudit();
+    return Promise.resolve();
   }
   window.addEventListener('hashchange', route);
   $('refreshBtn').addEventListener('click', function () {
-    if (!me) return;
-    load(shownView);
+    if (!me || SospiriBusy.isBusy($('refreshBtn'))) return;
     var r = parseHash();
-    if (r.id) openDrawer(r.id);
+    SospiriBusy.run($('refreshBtn'), 'Refreshing\u2026', Promise.all([load(shownView), r.id ? openDrawer(r.id) : null]));
   });
 
   /* ---------- Overview ---------- */
@@ -154,7 +156,7 @@
     SospiriSkel.on(OVERVIEW_STATS);
     $('statusList').innerHTML = SospiriSkel.statusRows(STATUS_ORDER.length);
     $('activityList').innerHTML = SospiriSkel.list(5);
-    api(SospiriApi.get('/api/admin/summary')).then(function (s) {
+    return api(SospiriApi.get('/api/admin/summary')).then(function (s) {
       $('stOutstanding').textContent = money(s.outstanding_cents);
       $('stSold').textContent = money(s.sold.amount_cents);
       $('stSoldCount').textContent = plural(s.sold.count, 'voucher') + ' purchased';
@@ -197,7 +199,7 @@
     var q = $('vSearch').value.trim(), st = $('filterStatus').value;
     var url = '/api/admin/vouchers?q=' + encodeURIComponent(q) + (st ? '&status=' + encodeURIComponent(st) : '');
     $('voucherRows').innerHTML = SospiriSkel.rows(7, 6);
-    api(SospiriApi.get(url)).then(function (r) {
+    return api(SospiriApi.get(url)).then(function (r) {
       $('voucherRows').innerHTML = r.vouchers.length ? r.vouchers.map(function (v) {
         return '<tr class="clickable" data-id="' + v.id + '">' +
           '<td><b>' + esc(v.code || '\u2014') + '</b></td>' +
@@ -220,6 +222,7 @@
   /* ---------- Voucher detail drawer ---------- */
   var openId = null;
   var DRAWER_TEXT = ['dCode', 'dBalance', 'dOf'];
+  var drawerVoucher = null; // { id, code, recipient } of the voucher shown in the drawer
   function openDrawer(id) {
     openId = id;
     $('drawer').hidden = false;
@@ -232,12 +235,14 @@
     $('dProgress').style.width = '0';
     $('dMessage').hidden = true;
     $('dActions').innerHTML = '';
+    $('dLinkRow').hidden = true;
+    drawerVoucher = null;
     SospiriSkel.on(DRAWER_TEXT);
     $('dFacts').innerHTML = SospiriSkel.facts(8);
     $('dRedemptions').innerHTML = SospiriSkel.rows(4, 2);
     $('dOrders').innerHTML = SospiriSkel.rows(4, 1);
     $('dAudit').innerHTML = SospiriSkel.list(3);
-    api(SospiriApi.get('/api/admin/vouchers/' + id)).then(function (d) {
+    return api(SospiriApi.get('/api/admin/vouchers/' + id)).then(function (d) {
       if (openId !== id) return;
       SospiriSkel.off(DRAWER_TEXT);
       var v = d.voucher;
@@ -270,6 +275,8 @@
         actions += '<button type="button" class="small" data-act="refund">Refund</button>';
       }
       $('dActions').innerHTML = actions;
+      drawerVoucher = v.code ? { id: v.id, code: v.code, recipient: v.recipient_name } : null;
+      $('dLinkRow').hidden = !drawerVoucher;
 
       $('dRedemptions').innerHTML = d.redemptions.length ? d.redemptions.map(function (r) {
         return '<tr><td>' + esc(fmt(r.created_at)) + '</td><td class="num">' + esc(money(r.amount_cents)) +
@@ -299,6 +306,19 @@
         (err.message === 'Not found.' ? ' The server may be running an old version: restart it with "npm start".' : '') + '</dd>';
     });
   }
+  // Customer link: copy and share it again if the customer lost it.
+  $('dLinkBtn').addEventListener('click', function () {
+    var dv = drawerVoucher;
+    if (!dv) return;
+    SospiriLinkShare.open({
+      code: dv.code, recipient: dv.recipient,
+      fetchLink: function (reissue) {
+        return api(SospiriApi.post('/api/admin/vouchers/' + dv.id + '/link', { reissue: reissue }));
+      },
+      onError: function (err) { return err.status === 401 || err.status === 403; }
+    });
+  });
+
   function closeDrawer() {
     openId = null;
     location.hash = shownView === 'vouchers' ? 'vouchers' : shownView;
@@ -317,7 +337,8 @@
     if (!reason || !reason.trim()) return;
     if (!window.confirm('Really ' + act + ' this voucher? This cannot be undone.')) return;
     var id = openId;
-    api(SospiriApi.post('/api/admin/vouchers/' + id + '/' + act, { reason: reason.trim() })).then(function () {
+    SospiriBusy.run(btn, act === 'cancel' ? 'Cancelling\u2026' : 'Refunding\u2026',
+      api(SospiriApi.post('/api/admin/vouchers/' + id + '/' + act, { reason: reason.trim() }))).then(function () {
       setText('adminMsg', act === 'cancel' ? 'Voucher cancelled.' : 'Voucher refunded (record only: process the money refund in the payment provider).');
       openDrawer(id);
       load(shownView);
@@ -327,7 +348,7 @@
   /* ---------- Redemptions ---------- */
   function loadRedemptions() {
     $('redemptionRows').innerHTML = SospiriSkel.rows(6, 6);
-    api(SospiriApi.get('/api/admin/redemptions?q=' + encodeURIComponent($('rSearch').value.trim()))).then(function (r) {
+    return api(SospiriApi.get('/api/admin/redemptions?q=' + encodeURIComponent($('rSearch').value.trim()))).then(function (r) {
       $('redemptionRows').innerHTML = r.redemptions.length ? r.redemptions.map(function (x) {
         return '<tr><td>' + esc(fmt(x.created_at)) + '</td><td><a href="#vouchers/' + x.voucher_id + '">' + esc(x.code) + '</a></td><td>' +
           esc(x.recipient_name) + '</td><td class="num">' + esc(money(x.amount_cents)) + '</td><td class="num">' +
@@ -348,18 +369,15 @@
       expiresOn: $('cExpires').value,
       reason: $('cReason').value.trim()
     };
-    var submitBtn = form.querySelector('button[type=submit]');
-    var submitLabel = submitBtn ? submitBtn.textContent : '';
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Issuing\u2026'; }
-    api(SospiriApi.post('/api/admin/vouchers/complimentary', body)).then(function (res) {
+    SospiriBusy.run(form.querySelector('button[type=submit]'), 'Issuing voucher\u2026',
+      api(SospiriApi.post('/api/admin/vouchers/complimentary', body)), 'Voucher issued').then(function (res) {
       var link = window.location.origin + '/voucher.html?t=' + encodeURIComponent(res.token);
       $('compResult').innerHTML = '<b>Issued ' + esc(res.voucher.code) + ' for ' + esc(money(res.voucher.amount_cents)) + '.</b><br>' +
         (res.emailed ? 'Emailed to the recipient.' : 'No email was sent. Share this link with the recipient:<br>' + esc(link)) +
         '<br><a href="#vouchers/' + res.voucher.id + '">Open voucher details</a>';
       $('compResult').hidden = false;
       form.reset();
-    }).catch(function (err) { if (err.status !== 401) setText('compErr', err.message); })
-      .then(function () { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; } });
+    }).catch(function (err) { if (err.status !== 401) setText('compErr', err.message); });
   });
 
   /* ---------- Settings ---------- */
@@ -402,7 +420,7 @@
     $('denomPreview').innerHTML = '<span class="sk-pills">' + SospiriSkel.bar('120px') + SospiriSkel.bar('120px') + SospiriSkel.bar('120px') + '</span>';
     $('denomCount').textContent = '0 of 0 on sale';
     SospiriSkel.on(['denomCount']);
-    api(SospiriApi.get('/api/admin/settings')).then(function (s) {
+    return api(SospiriApi.get('/api/admin/settings')).then(function (s) {
       if (!s || !Array.isArray(s.denominations)) { setText('denomErr', OUTDATED); return; }
       applySettings(s);
       setDuration('defVal', 'defUnit', s.defaultValidityDays);
@@ -464,8 +482,9 @@
     $('bulkCount').textContent = selected.length + ' selected';
   }
 
-  function denomAction(promise, okMsg) {
+  function denomAction(promise, okMsg, btn, busyLabel) {
     setText('denomErr', '');
+    if (btn) promise = SospiriBusy.run(btn, busyLabel || 'Saving\u2026', promise);
     // Resolves to true on success, false on failure (so callers only clear the selection when it worked).
     return api(promise).then(function (s) {
       editing = null;
@@ -478,15 +497,15 @@
     });
   }
   function clearSelectionIf(ok) { if (ok) { selected = []; renderDenoms(); } }
-  function update(cents, changes, okMsg) {
+  function update(cents, changes, okMsg, btn, busyLabel) {
     var body = Object.assign({ amounts: cents.map(function (c) { return c / 100; }) }, changes);
-    return denomAction(SospiriApi.patch('/api/admin/denominations', body), okMsg);
+    return denomAction(SospiriApi.patch('/api/admin/denominations', body), okMsg, btn, busyLabel);
   }
-  function remove(cents) {
+  function remove(cents, btn) {
     var label = cents.length === 1 ? amt(cents[0]) : cents.length + ' amounts';
     if (!window.confirm('Remove ' + label + '? They will no longer be on sale. Vouchers already sold are not affected.')) return;
     denomAction(SospiriApi.post('/api/admin/denominations/remove', { amounts: cents.map(function (c) { return c / 100; }) }),
-      'Removed ' + label + '.').then(clearSelectionIf);
+      'Removed ' + label + '.', btn, 'Removing\u2026').then(clearSelectionIf);
   }
 
   $('denomRows').addEventListener('change', function (e) {
@@ -502,18 +521,18 @@
   });
   $('denomRows').addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-act]');
-    if (!btn) return;
+    if (!btn || SospiriBusy.isBusy(btn)) return;
     var act = btn.getAttribute('data-act'), c = Number(btn.getAttribute('data-c'));
     if (act === 'edit') { editing = c; renderDenoms(); }
     else if (act === 'cancel-edit') { editing = null; renderDenoms(); }
     else if (act === 'save') {
       var days = readDuration('editVal', 'editUnit');
       if (!days) return setText('denomErr', 'Enter a whole number of at least 1.');
-      update([c], { validityDays: days }, amt(c) + ' is now valid for ' + durationText(days) + '.');
+      update([c], { validityDays: days }, amt(c) + ' is now valid for ' + durationText(days) + '.', btn, 'Saving\u2026');
     }
-    else if (act === 'hide') update([c], { active: false }, amt(c) + ' is hidden from sale.');
-    else if (act === 'show') update([c], { active: true }, amt(c) + ' is on sale.');
-    else if (act === 'remove') remove([c]);
+    else if (act === 'hide') update([c], { active: false }, amt(c) + ' is hidden from sale.', btn, 'Hiding\u2026');
+    else if (act === 'show') update([c], { active: true }, amt(c) + ' is on sale.', btn, 'Updating\u2026');
+    else if (act === 'remove') remove([c], btn);
   });
   $('denomRows').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.id === 'editVal') { e.preventDefault(); $('denomRows').querySelector('[data-act="save"]').click(); }
@@ -525,18 +544,18 @@
     var days = readDuration('bulkVal', 'bulkUnit');
     if (!days) return setText('denomErr', 'Enter a whole number of at least 1 for the validity.');
     var n = selected.length;
-    update(selected.slice(), { validityDays: days }, 'Validity set to ' + durationText(days) + ' for ' + plural(n, 'amount') + '.')
-      .then(clearSelectionIf);
+    update(selected.slice(), { validityDays: days }, 'Validity set to ' + durationText(days) + ' for ' + plural(n, 'amount') + '.',
+      $('bulkValidity'), 'Saving\u2026').then(clearSelectionIf);
   });
   $('bulkShow').addEventListener('click', function () {
     var n = selected.length;
-    update(selected.slice(), { active: true }, plural(n, 'amount') + ' put on sale.').then(clearSelectionIf);
+    update(selected.slice(), { active: true }, plural(n, 'amount') + ' put on sale.', $('bulkShow'), 'Updating\u2026').then(clearSelectionIf);
   });
   $('bulkHide').addEventListener('click', function () {
     var n = selected.length;
-    update(selected.slice(), { active: false }, plural(n, 'amount') + ' hidden from sale.').then(clearSelectionIf);
+    update(selected.slice(), { active: false }, plural(n, 'amount') + ' hidden from sale.', $('bulkHide'), 'Hiding\u2026').then(clearSelectionIf);
   });
-  $('bulkRemove').addEventListener('click', function () { remove(selected.slice()); });
+  $('bulkRemove').addEventListener('click', function () { remove(selected.slice(), $('bulkRemove')); });
 
   /* --- Add amounts (chips) --- */
   function renderChips() {
@@ -595,15 +614,15 @@
     if (!fresh.length) return setText('addErr', 'All of these amounts already exist.');
     var days = readDuration('addVal', 'addUnit');
     if (!days) return setText('addErr', 'Enter a whole number of at least 1 for the validity.');
-    $('addBtn').disabled = true;
-    api(SospiriApi.post('/api/admin/denominations', { amounts: fresh.map(function (c) { return c / 100; }), validityDays: days }))
+    SospiriBusy.run($('addBtn'), fresh.length > 1 ? 'Adding ' + fresh.length + ' amounts\u2026' : 'Adding\u2026',
+      api(SospiriApi.post('/api/admin/denominations', { amounts: fresh.map(function (c) { return c / 100; }), validityDays: days })))
       .then(function (res) {
         pending = [];
         applySettings(res);
         setText('adminMsg', 'Added ' + res.added_cents.map(amt).join(', ') + ' (valid for ' + durationText(days) + ').');
       })
       .catch(function (err) { if (err.status !== 401) setText('addErr', explain(err)); })
-      .then(function () { $('addBtn').disabled = false; });
+      .then(renderChips); // the button label depends on the typed amounts
   });
 
   /* --- Default validity --- */
@@ -612,7 +631,8 @@
     setText('defErr', '');
     var days = readDuration('defVal', 'defUnit');
     if (!days) return setText('defErr', 'Enter a whole number of at least 1.');
-    api(SospiriApi.put('/api/admin/settings/default-validity', { validityDays: days }))
+    SospiriBusy.run(e.target.querySelector('button[type=submit]'), 'Saving\u2026',
+      api(SospiriApi.put('/api/admin/settings/default-validity', { validityDays: days })), 'Saved')
       .then(function (s) {
         applySettings(s);
         setText('adminMsg', 'Default validity set to ' + durationText(days) + '.');
@@ -623,7 +643,7 @@
   /* ---------- Audit ---------- */
   function loadAudit() {
     $('auditRows').innerHTML = SospiriSkel.rows(5, 8);
-    api(SospiriApi.get('/api/admin/audit')).then(function (r) {
+    return api(SospiriApi.get('/api/admin/audit')).then(function (r) {
       $('auditRows').innerHTML = r.entries.length ? r.entries.map(function (a) {
         var voucher = a.voucher_id == null ? '\u2014'
           : '<a href="#vouchers/' + a.voucher_id + '">' + esc(a.code || '#' + a.voucher_id) + '</a>';

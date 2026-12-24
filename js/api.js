@@ -28,6 +28,7 @@
           }
           var err = new Error(msg || 'Request failed (' + res.status + ').');
           err.status = res.status;
+          if (data.code) err.code = data.code;
           throw err;
         }
         return data;

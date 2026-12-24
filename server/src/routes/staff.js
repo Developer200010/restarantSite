@@ -74,6 +74,16 @@ router.post('/lookup', requireStaff, rateLimit({
   res.json(await v.getStaffView({ token: b.token, code: b.code }));
 }));
 
+// Customer link for a voucher (by code), so staff can resend it. reissue=true creates a new link.
+router.post('/voucher-link', requireStaff, rateLimit({
+  windowMs: 60 * 1000, max: 30, keyFn: (r) => 'staff-link:' + r.user.username
+}), ah(async (req, res) => {
+  const b = req.body || {};
+  const code = typeof b.code === 'string' ? b.code.trim() : '';
+  if (!code) throw new HttpError(400, 'Voucher code is required.');
+  res.json(await v.voucherLink({ code }, { actor: req.user.username, reissue: b.reissue === true }));
+}));
+
 router.post('/redeem', requireStaff, rateLimit({
   windowMs: 60 * 1000, max: 120, keyFn: (r) => 'staff-redeem:' + r.user.username
 }), ah(async (req, res) => {

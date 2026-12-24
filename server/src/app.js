@@ -62,7 +62,9 @@ app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request.' });
   const status = err.status && err.status >= 400 ? err.status : 500;
   if (status >= 500) console.error(err);
-  res.status(status).json({ error: status >= 500 ? 'Something went wrong. Please try again.' : err.message });
+  const body = { error: status >= 500 ? 'Something went wrong. Please try again.' : err.message };
+  if (status < 500 && typeof err.code === 'string') body.code = err.code;
+  res.status(status).json(body);
 });
 
 module.exports = app;

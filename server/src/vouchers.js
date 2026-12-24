@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const config = require('./config');
 const { col, tx, nextId } = require('./db');
 const { HttpError } = require('./http');
-const { newCode, newToken, sha256 } = require('./security');
+const { newCode, newToken, sha256, sealToken, openToken } = require('./security');
 const { sendVoucherEmails } = require('./email');
 
 const STATUSES = ['pending_payment', 'active', 'partially_redeemed', 'fully_redeemed', 'expired', 'cancelled', 'refunded'];
@@ -287,7 +287,7 @@ async function issueVoucher(id, actor, { expiresAt } = {}, session) {
   const expires = expiresAt || addDays(issued, days);
   const res = await col('vouchers').updateOne(
     { id, status: 'pending_payment' },
-    { $set: { status: 'active', code, token_hash: sha256(token), balance_cents: v.amount_cents, issued_at: issued, expires_at: expires, updated_at: issued } },
+    { $set: { status: 'active', code, token_hash: sha256(token), token_enc: sealToken(token), balance_cents: v.amount_cents, issued_at: issued, expires_at: expires, updated_at: issued } },
     { session }
   );
   if (res.modifiedCount !== 1) throw new HttpError(409, 'This voucher is not awaiting activation.');
@@ -346,6 +346,45 @@ async function getPublicByToken(token) {
   if (!token) return null;
   const v = await findVoucher({ token });
   return v ? publicView(v) : null;
+}
+
+/* ---------- Customer link for staff/admin (to resend if the customer lost it) ---------- */
+
+/*
+ * Returns the customer's voucher link. The token is stored encrypted (token_enc), so it can be shown again.
+ * Vouchers issued before this existed (or if VOUCHER_LINK_SECRET changed) have no readable token:
+ * then reissue=true creates a new link, and the old link and QR code stop working.
+ * Every view or re-creation is written to the audit log.
+ */
+async function voucherLink(identifier, { actor, reissue = false }) {
+  if (!config.linkSecret) {
+    throw new HttpError(503, 'Customer links are not set up on the server (VOUCHER_LINK_SECRET is missing).', 'LINK_NOT_CONFIGURED');
+  }
+  const v = await findVoucher(identifier);
+  if (!v || v.status === 'pending_payment' || !v.code) throw new HttpError(404, 'Voucher not found.');
+
+  if (!reissue) {
+    const token = v.token_enc ? openToken(v.token_enc) : null;
+    if (!token) {
+      throw new HttpError(409,
+        'The original link for this voucher cannot be shown (it was issued before saved links were enabled). ' +
+        'Create a new link to share it. The old link and QR code will stop working.', 'LINK_NEEDS_REISSUE');
+    }
+    await audit('link_viewed', v.id, actor, {});
+    return { code: v.code, recipient_name: v.recipient_name, links: voucherLinks(token), reissued: false };
+  }
+
+  const token = newToken();
+  await tx(async (session) => {
+    const res = await col('vouchers').updateOne(
+      { id: v.id, code: v.code },
+      { $set: { token_hash: sha256(token), token_enc: sealToken(token), updated_at: nowIso() } },
+      { session }
+    );
+    if (res.modifiedCount !== 1) throw new HttpError(409, 'This voucher changed. Please try again.');
+    await audit('link_reissued', v.id, actor, { note: 'Old link and QR code disabled' }, session);
+  });
+  return { code: v.code, recipient_name: v.recipient_name, links: voucherLinks(token), reissued: true };
 }
 
 /* ---------- Staff redemption ---------- */
@@ -593,7 +632,7 @@ async function createComplimentary(input = {}, actor) {
 module.exports = {
   STATUSES, getSettings, settingsView, addDenominations, updateDenominations, removeDenominations,
   setDefaultValidity, createPurchase, completeSimulatedPayment,
-  getPublicByToken, getStaffView, redeem, listVouchers, summary, getAudit,
+  getPublicByToken, getStaffView, voucherLink, redeem, listVouchers, summary, getAudit,
   getAdminVoucherDetail, recentRedemptions, staffOverview,
   cancelVoucher, refundVoucher, createComplimentary, toCents, money
 };

@@ -37,8 +37,8 @@
   window.SospiriAuthUI = {
     prefill: prefill,
     busy: function (on) {
-      submit.disabled = on;
-      submit.textContent = on ? 'Signing in\u2026' : 'Sign in';
+      if (on) SospiriBusy.start(submit, 'Signing in\u2026');
+      else SospiriBusy.stop(submit);
     }
   };
 })();

@@ -23,6 +23,34 @@ function sha256(value) {
   return crypto.createHash('sha256').update(String(value)).digest('hex');
 }
 
+/*
+ * Reversible encryption of the voucher token (AES-256-GCM), so the customer link can be shown again
+ * to staff/admin. Lookups still use only the SHA-256 hash. Returns null when VOUCHER_LINK_SECRET is unset.
+ */
+function linkKey() {
+  return config.linkSecret ? crypto.createHash('sha256').update('sospiri-link:' + config.linkSecret).digest() : null;
+}
+function sealToken(token) {
+  const key = linkKey();
+  if (!key) return null;
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const data = Buffer.concat([cipher.update(String(token), 'utf8'), cipher.final()]);
+  return ['v1', iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), data.toString('base64url')].join('.');
+}
+function openToken(sealed) {
+  const key = linkKey();
+  const parts = String(sealed || '').split('.');
+  if (!key || parts.length !== 4 || parts[0] !== 'v1') return null;
+  try {
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(parts[1], 'base64url'));
+    decipher.setAuthTag(Buffer.from(parts[2], 'base64url'));
+    return Buffer.concat([decipher.update(Buffer.from(parts[3], 'base64url')), decipher.final()]).toString('utf8');
+  } catch (e) {
+    return null; // wrong secret or tampered value
+  }
+}
+
 function hashPassword(password) {
   const salt = crypto.randomBytes(16);
   const hash = crypto.scryptSync(password, salt, 64);
@@ -102,7 +130,7 @@ function rateLimit({ windowMs, max, keyFn }) {
 }
 
 module.exports = {
-  newCode, newToken, sha256, hashPassword, verifyPassword,
+  newCode, newToken, sha256, sealToken, openToken, hashPassword, verifyPassword,
   createSession, sessionCookie, endSession, currentUser,
   requireStaff, requireAdmin, rateLimit, SESSION_SECONDS
 };

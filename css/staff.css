@@ -348,3 +348,58 @@ p.is-loading { width: 220px; max-width: 70%; }
   .boot-side { display: none; }
   .boot-main { padding: 20px 16px; }
 }
+
+/* ---------- Customer link popup (js/link-share.js) ---------- */
+.ls-backdrop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(43, 29, 22, .45); backdrop-filter: blur(3px); animation: ls-fade .18s ease-out; }
+.ls-backdrop[hidden] { display: none; }
+body.ls-open { overflow: hidden; }
+.ls-panel { position: relative; width: 100%; max-width: 520px; background: #fff; border-radius: 20px; padding: 32px 28px 26px;
+  box-shadow: 0 30px 80px -20px rgba(43, 29, 22, .45); font-family: 'Lora', Georgia, serif; text-align: center; animation: ls-pop .22s ease-out; }
+.ls-close { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent;
+  font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
+.ls-close:hover { background: #f4ede6; color: var(--ink); }
+.ls-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: #f6e9f0; color: var(--plum); }
+.ls-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ls-icon.is-ok { background: #e6f2e8; color: var(--ok); }
+.ls-icon.is-warn { background: #fdf0e6; color: var(--ember); }
+.ls-title { margin: 0 0 8px; font-size: 22px; font-weight: 600; color: var(--ink); }
+.ls-sub { margin: 0 0 20px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.ls-body[hidden] { display: none; }
+.ls-row { display: flex; align-items: stretch; margin-bottom: 14px; }
+.ls-row input { flex: 1; min-width: 0; height: 46px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-right: 0;
+  border-radius: 10px 0 0 10px; background: #fbf8f4; font: 14px 'Lora', Georgia, serif; color: var(--ink); text-overflow: ellipsis; }
+.ls-row input:focus { outline: 2px solid var(--plum); outline-offset: -1px; }
+.ls-row .btn { height: 46px; margin: 0; min-width: 104px; border-radius: 0 10px 10px 0; display: inline-flex; align-items: center; justify-content: center; }
+.ls-share { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.ls-share .ghost { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-size: 14px; }
+.ls-note { margin: 16px 0 0; font-size: 12.5px; color: var(--muted); }
+.ls-warn { text-align: left; background: #fdf6ef; border: 1px solid #f3d9c4; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.55; color: #5a3a24; margin-bottom: 16px; }
+.ls-actions { display: flex; gap: 10px; justify-content: center; }
+.ls-err:empty { display: none; }
+.ls-err { margin: 14px 0 0; }
+.link-btn-icon { display: inline-flex; align-items: center; gap: 8px; }
+.link-btn-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes ls-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ls-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ls-backdrop, .ls-panel { animation: none; } }
+@media (max-width: 560px) {
+  .ls-panel { padding: 28px 18px 20px; }
+  .ls-row { flex-direction: column; gap: 8px; }
+  .ls-row input { border-right: 1px solid var(--line); border-radius: 10px; }
+  .ls-row .btn { border-radius: 10px; width: 100%; }
+}
+
+/* ---------- Button loading states (js/busy.js) ---------- */
+button.is-busy, button.is-done { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: progress; }
+button.is-busy:disabled, button.is-done:disabled { opacity: .85; }
+button.is-done { cursor: default; }
+.btn-spinner { width: 1em; height: 1em; flex: none; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  animation: btn-spin .7s linear infinite; }
+.btn-check { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 24; stroke-dashoffset: 24; animation: btn-check .35s ease-out forwards; }
+.btn-label { white-space: nowrap; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+@keyframes btn-check { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .btn-spinner { animation-duration: 1.6s; } .btn-check { animation: none; stroke-dashoffset: 0; } }
+.auth-submit.is-busy, .auth-submit.is-done { display: flex; width: 100%; }

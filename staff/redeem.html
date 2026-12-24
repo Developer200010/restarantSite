@@ -135,6 +135,9 @@
               <div class="progress"><span id="vProgress" style="width:0"></span></div>
               <p class="message-quote" id="vMessage" hidden></p>
               <dl class="facts" id="vFacts"></dl>
+              <div class="actions-row" id="vLinkRow" hidden>
+                <button type="button" class="ghost link-btn-icon" id="vLinkBtn" title="Copy the customer's voucher link to resend it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Customer link</button>
+              </div>
             </div>
 
             <div class="card">
@@ -185,8 +188,10 @@
   </div>
 
   <script src="../js/api.js"></script>
+  <script src="../js/busy.js"></script>
   <script src="../js/auth-ui.js"></script>
   <script src="../js/skeleton.js"></script>
+  <script src="../js/link-share.js"></script>
   <script src="../js/staff.js"></script>
 </body>
 </html>

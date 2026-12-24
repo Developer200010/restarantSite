@@ -84,7 +84,7 @@
   });
 
   $('logoutBtn').addEventListener('click', function () {
-    SospiriApi.post('/api/staff/logout').catch(function () {}).then(function () {
+    SospiriBusy.run($('logoutBtn'), 'Signing out\u2026', SospiriApi.post('/api/staff/logout').catch(function () {})).then(function () {
       current = null;
       history.replaceState(null, '', location.pathname);
       showLogin('');
@@ -113,12 +113,15 @@
     load(name);
   }
   function load(name) {
-    if (name === 'overview') loadOverview();
-    else if (name === 'history') loadHistory();
-    else restoreVoucher();
+    if (name === 'overview') return loadOverview();
+    if (name === 'history') return loadHistory();
+    return restoreVoucher();
   }
   window.addEventListener('hashchange', function () { if (me) showView(currentView()); });
-  $('refreshBtn').addEventListener('click', function () { if (me) load(currentView()); });
+  $('refreshBtn').addEventListener('click', function () {
+    if (!me || SospiriBusy.isBusy($('refreshBtn'))) return;
+    SospiriBusy.run($('refreshBtn'), 'Refreshing\u2026', load(currentView()));
+  });
 
   /* ---------- Overview ---------- */
   function redemptionRows(list, cols) {
@@ -135,7 +138,7 @@
   function loadOverview() {
     SospiriSkel.on(OVERVIEW_STATS);
     $('recentRows').innerHTML = SospiriSkel.rows(6, 5);
-    SospiriApi.get('/api/staff/overview').then(function (o) {
+    return SospiriApi.get('/api/staff/overview').then(function (o) {
       $('stTodayAmount').textContent = money(o.today.amount_cents);
       $('stTodayCount').textContent = plural(o.today.count, 'redemption') + ' by all staff';
       $('stMineAmount').textContent = money(o.mine.amount_cents);
@@ -152,7 +155,7 @@
     var q = $('hSearch').value.trim();
     var url = '/api/staff/redemptions?q=' + encodeURIComponent(q) + ($('hMine').checked ? '&mine=1' : '');
     $('historyRows').innerHTML = SospiriSkel.rows(6, 6);
-    SospiriApi.get(url).then(function (r) {
+    return SospiriApi.get(url).then(function (r) {
       $('historyRows').innerHTML = redemptionRows(r.redemptions, 6);
     }).catch(function (err) {
       if (!sessionEnded(err)) $('historyRows').innerHTML = emptyRow(6, err.message);
@@ -167,11 +170,13 @@
   /* ---------- Redeem ---------- */
   function restoreVoucher() {
     var id = urlVoucher();
-    if (id) lookup(id);
-    else if (!current) { $('voucherBox').hidden = true; $('clearBtn').hidden = true; $('ident').focus(); }
+    if (id) return lookup(id);
+    if (!current) { $('voucherBox').hidden = true; $('clearBtn').hidden = true; $('ident').focus(); }
+    return Promise.resolve();
   }
 
   var VOUCHER_TEXT = ['vCode', 'vBalance', 'vOf'];
+  var currentRecipient = '';
   function showVoucherSkeleton() {
     $('voucherBox').hidden = false;
     $('vCode').textContent = 'SOSP-0000-0000';
@@ -181,6 +186,7 @@
     $('vProgress').style.width = '0';
     $('vMessage').hidden = true;
     $('redeemForm').hidden = true;
+    $('vLinkRow').hidden = true;
     setText('statusNote', '');
     SospiriSkel.on(VOUCHER_TEXT);
     $('vFacts').innerHTML = SospiriSkel.facts(5);
@@ -190,6 +196,8 @@
   function render(v, rows) {
     SospiriSkel.off(VOUCHER_TEXT);
     current = { code: v.code };
+    currentRecipient = v.recipient_name;
+    $('vLinkRow').hidden = false;
     balanceCents = v.balance_cents;
     // Keep the open voucher in the URL (by code, not by the secret token) so refresh restores it.
     history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(v.code) + '#redeem');
@@ -231,8 +239,7 @@
     setText('lookupErr', ''); setText('redeemErr', ''); setText('redeemMsg', '');
     showVoucherSkeleton();
     var lookupBtn = $('lookupForm').querySelector('button[type=submit]');
-    lookupBtn.disabled = true;
-    return SospiriApi.post('/api/staff/lookup', id).then(function (res) {
+    return SospiriBusy.run(lookupBtn, 'Looking up\u2026', SospiriApi.post('/api/staff/lookup', id)).then(function (res) {
       render(res.voucher, res.redemptions);
     }).catch(function (err) {
       SospiriSkel.off(VOUCHER_TEXT);
@@ -241,8 +248,19 @@
       $('voucherBox').hidden = true;
       history.replaceState(null, '', location.pathname + '#redeem');
       setText('lookupErr', err.message);
-    }).then(function () { lookupBtn.disabled = false; });
+    });
   }
+
+  // Customer link: copy and share it again if the customer lost it.
+  $('vLinkBtn').addEventListener('click', function () {
+    if (!current) return;
+    var code = current.code;
+    SospiriLinkShare.open({
+      code: code, recipient: currentRecipient,
+      fetchLink: function (reissue) { return SospiriApi.post('/api/staff/voucher-link', { code: code, reissue: reissue }); },
+      onError: sessionEnded
+    });
+  });
 
   $('lookupForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -261,12 +279,8 @@
     $('ident').focus();
   });
 
-  function setBusy(busy) {
-    $('redeemAll').disabled = busy;
-    $('redeemForm').querySelector('button[type=submit]').disabled = busy;
-  }
-
-  function redeem(cents) {
+  var redeemBtn = $('redeemForm').querySelector('button[type=submit]');
+  function redeem(cents, btn) {
     if (!current) return;
     if (!(cents > 0) || cents > balanceCents) {
       setText('redeemErr', 'Enter an amount between SGD 0.01 and ' + money(balanceCents) + '.');
@@ -275,20 +289,22 @@
     setText('redeemErr', ''); setText('redeemMsg', '');
     if (!window.confirm('Redeem ' + money(cents) + ' from this voucher? This is recorded in the audit log.')) return;
 
-    setBusy(true);
+    var other = btn === redeemBtn ? $('redeemAll') : redeemBtn;
+    other.disabled = true;
     var body = Object.assign({}, current, { amount: cents / 100, idempotencyKey: newKey() });
-    SospiriApi.post('/api/staff/redeem', body).then(function (res) {
+    SospiriBusy.run(btn, 'Redeeming ' + money(cents) + '\u2026', SospiriApi.post('/api/staff/redeem', body), 'Redeemed').then(function (res) {
       render(res.voucher, res.redemptions);
       setText('redeemMsg', (res.replayed ? 'This redemption was already recorded. ' : 'Redeemed ' + money(res.redeemedCents) + '. ') +
         'Remaining balance: ' + money(res.voucher.balance_cents) + '.');
     }).catch(function (err) {
       if (!sessionEnded(err)) setText('redeemErr', err.message);
-    }).then(function () { setBusy(false); });
+    }).then(function () { other.disabled = false; });
   }
 
   $('redeemForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    redeem(Math.round(parseFloat($('rAmount').value) * 100));
+    if (SospiriBusy.isBusy(redeemBtn)) return;
+    redeem(Math.round(parseFloat($('rAmount').value) * 100), redeemBtn);
   });
-  $('redeemAll').addEventListener('click', function () { redeem(balanceCents); });
+  $('redeemAll').addEventListener('click', function () { redeem(balanceCents, $('redeemAll')); });
 })();

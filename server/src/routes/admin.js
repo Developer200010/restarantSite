@@ -23,6 +23,11 @@ router.get('/vouchers/:id', ah(async (req, res) => {
   res.json(await v.getAdminVoucherDetail(voucherId(req.params.id)));
 }));
 
+// Customer link for a voucher, so admin can resend it. reissue=true creates a new link.
+router.post('/vouchers/:id/link', ah(async (req, res) => {
+  res.json(await v.voucherLink({ id: voucherId(req.params.id) }, { actor: req.user.username, reissue: (req.body || {}).reissue === true }));
+}));
+
 router.get('/redemptions', ah(async (req, res) => {
   res.json({ redemptions: await v.recentRedemptions({ limit: 200, q: req.query.q }) });
 }));
