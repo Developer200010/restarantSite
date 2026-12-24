@@ -93,6 +93,7 @@
               <p class="summary-title">Summary</p>
               <div class="sum-row"><span>Gift Card Value</span><b id="sumValue">SGD 100.00</b></div>
               <div class="sum-row"><span>Delivered by</span><b>Email · Instant</b></div>
+              <div class="sum-row"><span>Valid for</span><b id="sumValidity">12 months</b></div>
               <div class="sum-row sum-total"><span>Total</span><b id="sumTotal">SGD 100.00</b></div>
             </div>
 
@@ -155,7 +156,7 @@
         </nav>
         <div class="footer-legal">
           <p>© 2026 Sospiri Singapore · A concept by iLlido Group</p>
-          <a href="#">Staff Verification</a>
+          <a href="staff/redeem.html">Staff Verification</a>
         </div>
       </div>
 
@@ -186,19 +187,11 @@
           <div class="co-line co-total"><span>Total due</span><b id="coTotal">SGD 100.00</b></div>
         </div>
 
-        <form id="payForm" novalidate>
-          <label class="co-label" for="cName">Name on card</label>
-          <input class="field" id="cName" type="text" autocomplete="cc-name" placeholder="As shown on card">
-          <label class="co-label" for="cNum">Card number</label>
-          <input class="field" id="cNum" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23">
-          <div class="co-row">
-            <div><label class="co-label" for="cExp">Expiry</label><input class="field" id="cExp" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"></div>
-            <div><label class="co-label" for="cCvc">CVC</label><input class="field" id="cCvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"></div>
-          </div>
+        <div class="sim-pay">
           <p class="co-error" id="coError" role="alert"></p>
-          <button type="submit" class="pay-btn" id="coPayBtn">Pay <span id="coPayAmt">SGD 100.00</span></button>
-        </form>
-        <p class="co-demo">Demo checkout &mdash; no real payment is taken and card details are never stored.</p>
+          <button type="button" class="pay-btn" id="simOk" style="width:100%;margin-top:12px">Pay <span id="coPayAmt">SGD 100.00</span></button>
+          <p class="co-demo" id="testMode" hidden>Test mode &mdash; no card is charged. <button type="button" class="link-btn" id="simFail">Test a declined payment</button></p>
+        </div>
       </div>
 
       <!-- Step: processing -->
@@ -237,8 +230,9 @@
         <div class="share-links">
           <a id="shareWa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
           <a id="shareMail">Email</a>
+          <a id="viewOnline" target="_blank" rel="noopener">View online</a>
         </div>
-        <p class="co-demo">Demo voucher &mdash; generated in your browser for this template.</p>
+        <p class="co-demo">Your voucher is issued by the Sospiri system. Keep the QR code private: anyone with it can redeem this voucher.</p>
         <button type="button" class="link-btn center" data-close>Done</button>
       </div>
     </div>
@@ -247,6 +241,10 @@
 
   <script src="js/main.js"></script>
   <script src="js/qr.js"></script>
+  <!-- Voucher server address. Empty = the server that serves this page (local npm start, or the deployed server).
+       Live Server (port 5500) needs the local voucher server. On Squarespace, set this to the deployed server URL. -->
+  <script>window.SOSPIRI_API_BASE = location.port === '5500' ? 'http://localhost:3000' : '';</script>
+  <script src="js/api.js"></script>
   <script src="js/gift.js"></script>
 </body>
 </html>

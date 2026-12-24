@@ -1,0 +1,87 @@
+'use strict';
+const express = require('express');
+const { ah, HttpError } = require('../http');
+const { col } = require('../db');
+const { verifyPassword, createSession, sessionCookie, endSession, requireStaff, rateLimit, SESSION_SECONDS } = require('../security');
+const v = require('../vouchers');
+
+const config = require('../config');
+
+const router = express.Router();
+
+// Development convenience: test credentials to prefill the sign-in form.
+// Only in simulate mode and never with NODE_ENV=production, so real credentials are never exposed.
+router.get('/dev-login', (req, res) => {
+  if (config.paymentMode !== 'simulate' || process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ error: 'Not found.' });
+  }
+  const parse = (pair) => {
+    const i = pair.indexOf(':');
+    return i > 0 ? { username: pair.slice(0, i), password: pair.slice(i + 1) } : null;
+  };
+  const out = {};
+  const staff = parse(config.devLoginStaff);
+  const admin = parse(config.devLoginAdmin);
+  if (staff) out.staff = staff;
+  if (admin) out.admin = admin;
+  res.json(out);
+});
+
+router.post('/login', rateLimit({
+  windowMs: 15 * 60 * 1000, max: 10,
+  keyFn: (r) => r.ip + '|' + String((r.body || {}).username || '').toLowerCase()
+}), ah(async (req, res) => {
+  const username = String((req.body || {}).username || '').trim().toLowerCase();
+  const password = String((req.body || {}).password || '');
+  const user = username ? await col('staff_users').findOne({ username, active: true }) : null;
+  if (!user || !verifyPassword(password, user.password_hash)) {
+    throw new HttpError(401, 'Invalid username or password.');
+  }
+  res.setHeader('Set-Cookie', sessionCookie(await createSession(user.id), SESSION_SECONDS));
+  res.json({ username: user.username, role: user.role });
+}));
+
+router.post('/logout', ah(async (req, res) => {
+  await endSession(req);
+  res.setHeader('Set-Cookie', sessionCookie('', 0));
+  res.json({ ok: true });
+}));
+
+router.get('/me', requireStaff, (req, res) => {
+  res.json({ username: req.user.username, role: req.user.role });
+});
+
+router.get('/overview', requireStaff, ah(async (req, res) => {
+  res.json(await v.staffOverview(req.user));
+}));
+
+router.get('/redemptions', requireStaff, ah(async (req, res) => {
+  res.json({
+    redemptions: await v.recentRedemptions({
+      limit: 100,
+      staffId: req.query.mine === '1' ? req.user.id : null,
+      q: req.query.q
+    })
+  });
+}));
+
+router.post('/lookup', requireStaff, rateLimit({
+  windowMs: 60 * 1000, max: 60, keyFn: (r) => 'staff-lookup:' + r.user.username
+}), ah(async (req, res) => {
+  const b = req.body || {};
+  res.json(await v.getStaffView({ token: b.token, code: b.code }));
+}));
+
+router.post('/redeem', requireStaff, rateLimit({
+  windowMs: 60 * 1000, max: 120, keyFn: (r) => 'staff-redeem:' + r.user.username
+}), ah(async (req, res) => {
+  const b = req.body || {};
+  const result = await v.redeem({
+    token: b.token, code: b.code, amount: b.amount,
+    idempotencyKey: b.idempotencyKey, staff: req.user
+  });
+  const view = await v.getStaffView({ id: result.voucherId });
+  res.json({ redeemedCents: result.redeemedCents, replayed: result.replayed, ...view });
+}));
+
+module.exports = router;

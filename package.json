@@ -1,0 +1,13 @@
+{
+  "name": "sospiri-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sospiri website with gift voucher API. Root package is used by Vercel; for local development use server/.",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0"
+  }
+}

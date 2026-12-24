@@ -1,0 +1,108 @@
+'use strict';
+const crypto = require('crypto');
+const { col } = require('./db');
+const config = require('./config');
+
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
+const SESSION_MS = 8 * 60 * 60 * 1000;
+const SESSION_SECONDS = SESSION_MS / 1000;
+
+// Display code, e.g. SOSP-7KQ2-M9XD (not secret; used by staff to look up a voucher).
+function newCode() {
+  let s = '';
+  for (let i = 0; i < 8; i++) s += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
+  return `SOSP-${s.slice(0, 4)}-${s.slice(4)}`;
+}
+
+// Secret token (192 bits). Only its SHA-256 hash is stored. It lives in the QR code and voucher link.
+function newToken() {
+  return crypto.randomBytes(24).toString('base64url');
+}
+
+function sha256(value) {
+  return crypto.createHash('sha256').update(String(value)).digest('hex');
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return `scrypt$${salt.toString('base64')}$${hash.toString('base64')}`;
+}
+
+function verifyPassword(password, stored) {
+  const parts = String(stored).split('$');
+  if (parts.length !== 3 || parts[0] !== 'scrypt') return false;
+  const expected = Buffer.from(parts[2], 'base64');
+  const actual = crypto.scryptSync(String(password), Buffer.from(parts[1], 'base64'), expected.length);
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+async function createSession(userId) {
+  const token = newToken();
+  await col('sessions').insertOne({ _id: sha256(token), user_id: userId, expires_at: new Date(Date.now() + SESSION_MS) });
+  return token;
+}
+
+function readCookie(req, name) {
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > -1 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+function sessionCookie(value, maxAgeSeconds) {
+  return `sid=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${config.cookieSecure ? '; Secure' : ''}`;
+}
+
+async function endSession(req) {
+  const token = readCookie(req, 'sid');
+  if (token) await col('sessions').deleteOne({ _id: sha256(token) });
+}
+
+async function currentUser(req) {
+  const token = readCookie(req, 'sid');
+  if (!token) return null;
+  const session = await col('sessions').findOne({ _id: sha256(token), expires_at: { $gt: new Date() } });
+  if (!session) return null;
+  const user = await col('staff_users').findOne({ id: session.user_id, active: true }, { projection: { _id: 0, id: 1, username: 1, role: 1 } });
+  return user || null;
+}
+
+function requireStaff(req, res, next) {
+  currentUser(req).then((user) => {
+    if (!user) return res.status(401).json({ error: 'Please sign in to continue.' });
+    req.user = user;
+    next();
+  }).catch(next);
+}
+
+function requireAdmin(req, res, next) {
+  requireStaff(req, res, (err) => {
+    if (err) return next(err);
+    if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin access required.' });
+    next();
+  });
+}
+
+// Simple in-memory limiter. Fine for one server process; use a shared store when scaling out.
+function rateLimit({ windowMs, max, keyFn }) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const key = keyFn(req);
+    const now = Date.now();
+    const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
+    if (recent.length >= max) {
+      return res.status(429).json({ error: 'Too many attempts. Please wait a few minutes and try again.' });
+    }
+    recent.push(now);
+    hits.set(key, recent);
+    next();
+  };
+}
+
+module.exports = {
+  newCode, newToken, sha256, hashPassword, verifyPassword,
+  createSession, sessionCookie, endSession, currentUser,
+  requireStaff, requireAdmin, rateLimit, SESSION_SECONDS
+};

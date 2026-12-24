@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin · Sospiri Gift Vouchers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/staff.css">
+</head>
+<body class="staff-page signed-out">
+
+  <!-- ============ SIGN-IN ============ -->
+  <section id="loginPanel" class="auth" hidden>
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="auth-mark">Sospiri</span>
+        <h1>Admin sign-in</h1>
+        <p>Manage gift vouchers, balances and settings.</p>
+      </div>
+      <p id="devNote" class="auth-dev" hidden>Test account filled in &middot; development only</p>
+      <form id="loginForm" data-role="admin" novalidate>
+        <div class="auth-field">
+          <label for="lUser">Username</label>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            <input id="lUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="lPass">Password</label>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input id="lPass" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="togglePass" class="auth-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <p id="loginErr" class="auth-error" role="alert"></p>
+        <button type="submit" class="auth-submit">Sign in</button>
+      </form>
+      <p class="auth-foot">Admin access only. Accounts are created by a Sospiri administrator.</p>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div id="app" class="dash" hidden>
+    <aside class="side">
+      <div class="side-brand"><span class="mark">Sospiri</span><small>Admin</small></div>
+      <nav class="side-nav" aria-label="Admin">
+        <a href="#overview" data-view="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
+        <a href="#vouchers" data-view="vouchers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></svg>Vouchers</a>
+        <a href="#redemptions" data-view="redemptions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Redemptions</a>
+        <a href="#complimentary" data-view="complimentary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1.5-4-6-4-5 0M12 8c1.5-4 6-4 5 0"/></svg>Complimentary</a>
+        <a href="#settings" data-view="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+        <a href="#audit" data-view="audit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Audit log</a>
+      </nav>
+      <div class="side-user">
+        <div class="avatar" id="avatar">A</div>
+        <div><b id="whoName"></b><span id="whoRole"></span></div>
+        <button type="button" id="logoutBtn" class="side-logout">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <header class="dash-head">
+        <div>
+          <p class="dash-eyebrow" id="viewEyebrow"></p>
+          <h1 id="viewTitle"></h1>
+        </div>
+        <button type="button" id="refreshBtn" class="ghost">Refresh</button>
+      </header>
+      <p id="adminMsg" class="ok" role="status"></p>
+
+      <!-- Overview -->
+      <section class="view stack" id="view-overview" hidden>
+        <div class="stats">
+          <div class="stat accent"><span>Outstanding balance</span><b id="stOutstanding">-</b><small>Unredeemed value on active vouchers</small></div>
+          <div class="stat"><span>Sold</span><b id="stSold">-</b><small id="stSoldCount"></small></div>
+          <div class="stat"><span>Redeemed (all time)</span><b id="stRedeemed">-</b><small id="stComp"></small></div>
+          <div class="stat"><span>Redeemed today</span><b id="stToday">-</b><small id="stTodayCount"></small></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Vouchers by status</h2><a href="#vouchers">View vouchers</a></div>
+            <ul class="status-list" id="statusList"></ul>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Recent activity</h2><a href="#audit">Full audit log</a></div>
+            <ul class="activity" id="activityList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vouchers -->
+      <section class="view" id="view-vouchers" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <input id="vSearch" type="search" placeholder="Search code, name or email" aria-label="Search vouchers">
+            <select id="filterStatus" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="partially_redeemed">Partially redeemed</option>
+              <option value="fully_redeemed">Fully redeemed</option>
+              <option value="pending_payment">Pending payment</option>
+              <option value="expired">Expired</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Status</th><th>Type</th><th>Recipient</th><th class="num">Value</th><th class="num">Balance</th><th>Expires</th></tr></thead>
+              <tbody id="voucherRows"></tbody>
+            </table>
+          </div>
+          <p class="hint">Click a voucher to see its full details, payments, redemptions and history.</p>
+        </div>
+      </section>
+
+      <!-- Redemptions -->
+      <section class="view" id="view-redemptions" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <input id="rSearch" type="search" placeholder="Search code, recipient or staff" aria-label="Search redemptions">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>When</th><th>Code</th><th>Recipient</th><th class="num">Amount</th><th class="num">Balance after</th><th>Staff</th></tr></thead>
+              <tbody id="redemptionRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Complimentary -->
+      <section class="view" id="view-complimentary" hidden>
+        <div class="card narrow">
+          <h2 style="margin-top:0">Issue a complimentary voucher</h2>
+          <p class="hint">No payment is taken. Every complimentary voucher is recorded in the audit log with its reason.</p>
+          <form id="compForm" novalidate>
+            <label>Amount (SGD) <input id="cAmount" type="number" step="0.01" min="0.01" required></label>
+            <label>Recipient name <input id="cName" maxlength="80" required></label>
+            <label>Recipient email (optional, sends the voucher by email) <input id="cEmail" type="email" maxlength="254"></label>
+            <label>Expiry date (optional, default is the standard validity) <input id="cExpires" type="date"></label>
+            <label>Reason or campaign reference <input id="cReason" maxlength="200" required></label>
+            <button type="submit" class="btn">Issue voucher</button>
+            <p id="compErr" class="err" role="alert"></p>
+          </form>
+          <div id="compResult" class="result" hidden></div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" id="view-settings" hidden>
+        <div class="settings-wrap stack">
+
+          <!-- Add amounts: one or many at once -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Add gift card amounts</h2>
+                <p class="hint">Add a single amount, or several at once. Every amount you add here gets the validity you choose below.</p>
+              </div>
+            </div>
+            <form id="addForm" novalidate>
+              <label class="field-title" for="amtInput">Amounts (SGD)</label>
+              <div class="chip-input" id="chipBox">
+                <span id="chips"></span>
+                <input id="amtInput" inputmode="decimal" autocomplete="off" placeholder="Type an amount and press Enter, e.g. 75">
+              </div>
+              <p class="hint">Press Enter or comma after each amount. You can also paste a list like 75, 120, 300.</p>
+
+              <span class="field-title">Valid for</span>
+              <div class="duration">
+                <input id="addVal" type="number" min="1" step="1" aria-label="Validity length">
+                <select id="addUnit" aria-label="Validity unit">
+                  <option value="days">Days</option><option value="months">Months</option><option value="years">Years</option>
+                </select>
+              </div>
+              <p class="hint">Counted from the day the voucher is issued. A month is 30 days and a year is 365 days.</p>
+
+              <button type="submit" class="btn" id="addBtn">Add amount</button>
+              <p id="addErr" class="err" role="alert"></p>
+            </form>
+          </div>
+
+          <!-- Amounts list with single and bulk actions -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Gift card amounts</h2>
+                <p class="hint">Amounts on sale appear on the gift card page. Changes apply to new purchases only.</p>
+              </div>
+              <span class="muted" id="denomCount"></span>
+            </div>
+
+            <div class="bulk-bar" id="bulkBar" hidden>
+              <b id="bulkCount"></b>
+              <div class="duration">
+                <input id="bulkVal" type="number" min="1" step="1" aria-label="New validity length">
+                <select id="bulkUnit" aria-label="New validity unit">
+                  <option value="days">Days</option><option value="months">Months</option><option value="years">Years</option>
+                </select>
+              </div>
+              <button type="button" class="small" id="bulkValidity">Set validity</button>
+              <button type="button" class="small" id="bulkShow">Put on sale</button>
+              <button type="button" class="small" id="bulkHide">Hide from sale</button>
+              <button type="button" class="small danger" id="bulkRemove">Remove</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th style="width:40px"><input type="checkbox" id="selAll" aria-label="Select all amounts"></th>
+                  <th>Amount</th><th>Valid for</th><th>Status</th><th class="num">Actions</th>
+                </tr></thead>
+                <tbody id="denomRows"></tbody>
+              </table>
+            </div>
+            <div class="preview-row"><span class="muted">Customers see:</span><span id="denomPreview"></span></div>
+            <p id="denomErr" class="err" role="alert"></p>
+          </div>
+
+          <!-- Default validity -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Default validity</h2>
+                <p class="hint">Used for complimentary vouchers, and pre-filled when you add new amounts.</p>
+              </div>
+            </div>
+            <form id="defaultForm" class="inline-form" novalidate>
+              <div class="duration">
+                <input id="defVal" type="number" min="1" step="1" aria-label="Default validity length">
+                <select id="defUnit" aria-label="Default validity unit">
+                  <option value="days">Days</option><option value="months">Months</option><option value="years">Years</option>
+                </select>
+              </div>
+              <button type="submit" class="btn">Save default</button>
+            </form>
+            <p id="defErr" class="err" role="alert"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audit -->
+      <section class="view" id="view-audit" hidden>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>When</th><th>Action</th><th>Voucher</th><th>By</th><th>Details</th></tr></thead>
+              <tbody id="auditRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ VOUCHER DETAIL DRAWER ============ -->
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="dCode">
+      <div class="drawer-top">
+        <div class="voucher-head" style="gap:12px"><span class="code" id="dCode"></span><span id="dStatus"></span></div>
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="card">
+        <p class="balance-big" id="dBalance"></p>
+        <p class="balance-of" id="dOf"></p>
+        <div class="progress"><span id="dProgress" style="width:0"></span></div>
+        <p class="message-quote" id="dMessage" hidden></p>
+        <dl class="facts" id="dFacts"></dl>
+        <div class="actions-row" id="dActions"></div>
+      </div>
+      <div class="card d-extra">
+        <div class="card-head"><h2>Redemptions</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>When</th><th class="num">Amount</th><th class="num">Balance after</th><th>Staff</th></tr></thead>
+          <tbody id="dRedemptions"></tbody>
+        </table></div>
+      </div>
+      <div class="card d-extra">
+        <div class="card-head"><h2>Payments</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Created</th><th>Status</th><th>Provider</th><th class="num">Amount</th></tr></thead>
+          <tbody id="dOrders"></tbody>
+        </table></div>
+      </div>
+      <div class="card d-extra">
+        <div class="card-head"><h2>History</h2></div>
+        <ul class="activity" id="dAudit"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth-ui.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

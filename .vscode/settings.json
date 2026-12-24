@@ -1,0 +1,11 @@
+{
+  // The voucher server writes its database and email files under server/ during a purchase.
+  // Without this, Live Server reloads the page on those writes and the success screen disappears.
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**",
+    "**/*.scss",
+    "**/*.sass",
+    "**/*.ts",
+    "server/**"
+  ]
+}

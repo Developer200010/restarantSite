@@ -2,19 +2,63 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { amount: 100, voucher: null };
+  var state = { amount: 100, voucher: null, token: null };
 
   var form = $('giftForm'), payBtn = $('payBtn'), payNote = $('payNote');
   var fields = { rName: $('rName'), rEmail: $('rEmail'), sName: $('sName'), sEmail: $('sEmail'), sMsg: $('sMsg') };
   var modal = $('checkoutModal');
-  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   function money(n) { return 'SGD ' + Number(n).toFixed(2); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(msg) {
     var t = $('toast');
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- Amounts from the server (falls back to the HTML buttons) ---------- */
+  function renderAmounts(list) {
+    var box = $('amounts');
+    if (list.indexOf(state.amount) < 0) state.amount = list[0];
+    box.innerHTML = '';
+    list.forEach(function (n) {
+      var b = document.createElement('button');
+      var on = n === state.amount;
+      b.type = 'button';
+      b.className = 'amt' + (on ? ' is-selected' : '');
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.setAttribute('data-amount', String(n));
+      b.textContent = '$' + n;
+      box.appendChild(b);
+    });
+  }
+  // Validity (in days) per amount, as set by the admin.
+  var validityByAmount = {};
+  function durationText(days) {
+    var val = days, word = 'day';
+    if (days % 365 === 0) { val = days / 365; word = 'year'; }
+    else if (days % 30 === 0) { val = days / 30; word = 'month'; }
+    return val + ' ' + word + (val === 1 ? '' : 's');
+  }
+
+  SospiriApi.get('/api/settings/public').then(function (s) {
+    (s.options || []).forEach(function (o) { validityByAmount[o.amount] = o.validityDays; });
+    renderAmounts(s.denominations);
+    $('testMode').hidden = s.paymentMode !== 'simulate'; // declined-payment test link only in simulate mode
+    refresh();
+  }).catch(function () { /* keep the default buttons if the server is unreachable */ });
+
+  /* ---------- Keep the issued voucher on screen across a page reload (this tab only) ---------- */
+  var SAVED_KEY = 'sospiriIssuedVoucher';
+  function saveIssued(res, toEmail) {
+    try { sessionStorage.setItem(SAVED_KEY, JSON.stringify({ res: res, toEmail: toEmail })); } catch (e) { /* storage blocked */ }
+  }
+  function clearIssued() {
+    try { sessionStorage.removeItem(SAVED_KEY); } catch (e) { /* storage blocked */ }
+  }
+  function loadIssued() {
+    try { return JSON.parse(sessionStorage.getItem(SAVED_KEY) || 'null'); } catch (e) { return null; }
   }
 
   /* ---------- Details step ---------- */
@@ -26,6 +70,7 @@
     $('pvAmount').textContent = 'SGD ' + state.amount;
     $('sumValue').textContent = money(state.amount);
     $('sumTotal').textContent = money(state.amount);
+    if (validityByAmount[state.amount]) $('sumValidity').textContent = durationText(validityByAmount[state.amount]);
     $('pvFor').textContent = 'For ' + (fields.rName.value.trim() || 'Recipient');
     var ok = !!isValid();
     payBtn.disabled = !ok;
@@ -66,98 +111,94 @@
     $('coTo').textContent = fields.rName.value.trim();
     $('coFrom').textContent = fields.sName.value.trim();
     $('coError').textContent = '';
-    modal.querySelectorAll('#payForm .field').forEach(function (f) { f.classList.remove('invalid'); });
     showStep('coPay');
     modal.hidden = false;
     document.body.classList.add('modal-open');
     $('step1').classList.remove('is-active'); $('step1').classList.add('is-done');
     $('step2').classList.add('is-active');
     requestAnimationFrame(function () { modal.classList.add('open'); });
-    setTimeout(function () { $('cName').focus(); }, 250);
+    setTimeout(function () { $('simOk').focus(); }, 250);
   }
   function closeModal() {
     modal.classList.remove('open');
     document.body.classList.remove('modal-open');
     setTimeout(function () { modal.hidden = true; }, 250);
-    if (!state.voucher || $('coSuccess').hidden) {
-      $('step2').classList.remove('is-active');
-      $('step1').classList.remove('is-done'); $('step1').classList.add('is-active');
+    if (state.voucher && !$('coSuccess').hidden) {
+      // Purchase finished: forget the saved voucher and reset the form for a new purchase.
+      clearIssued();
+      state.voucher = null; state.token = null;
+      form.reset();
+      $('step2').classList.remove('is-done', 'is-active');
     }
+    $('step2').classList.remove('is-active');
+    $('step1').classList.remove('is-done'); $('step1').classList.add('is-active');
+    refresh();
     if (lastFocus) lastFocus.focus();
   }
   payBtn.addEventListener('click', function () { if (isValid()) openModal(); });
   modal.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
-  /* ---------- Card field formatting ---------- */
-  $('cNum').addEventListener('input', function (e) {
-    var d = e.target.value.replace(/\D/g, '').slice(0, 19);
-    e.target.value = d.replace(/(.{4})/g, '$1 ').trim();
-  });
-  $('cExp').addEventListener('input', function (e) {
-    var d = e.target.value.replace(/\D/g, '').slice(0, 4);
-    e.target.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
-  });
-  $('cCvc').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+  /* ---------- Checkout (simulated payment) ---------- */
+  // Replace this with a redirect to Stripe Checkout once the client's Stripe account is available.
+  // The server side stays the same: the voucher is only issued after the payment result is confirmed.
+  $('simOk').addEventListener('click', function () { startCheckout('success'); });
+  $('simFail').addEventListener('click', function () { startCheckout('failed'); });
 
-  function validatePay() {
-    var bad = [], num = $('cNum').value.replace(/\s/g, ''), exp = $('cExp').value, m = /^(\d{2})\/(\d{2})$/.exec(exp);
-    if (!$('cName').value.trim()) bad.push($('cName'));
-    if (num.length < 13) bad.push($('cNum'));
-    var expOk = false;
-    if (m) {
-      var mm = +m[1], yy = 2000 + +m[2], now = new Date();
-      expOk = mm >= 1 && mm <= 12 && (yy > now.getFullYear() || (yy === now.getFullYear() && mm >= now.getMonth() + 1));
-    }
-    if (!expOk) bad.push($('cExp'));
-    if ($('cCvc').value.length < 3) bad.push($('cCvc'));
-    modal.querySelectorAll('#payForm .field').forEach(function (f) { f.classList.toggle('invalid', bad.indexOf(f) > -1); });
-    return bad;
-  }
-
-  $('payForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var bad = validatePay();
-    if (bad.length) {
-      $('coError').textContent = 'Please check the highlighted card details.';
-      bad[0].focus();
-      return;
-    }
+  function startCheckout(outcome) {
     $('coError').textContent = '';
     showStep('coProcessing');
-    setTimeout(function () { completePayment(); }, 2000);
-  });
+    var body = {
+      amount: state.amount,
+      buyerName: fields.sName.value.trim(),
+      buyerEmail: fields.sEmail.value.trim(),
+      recipientName: fields.rName.value.trim(),
+      recipientEmail: fields.rEmail.value.trim(),
+      message: fields.sMsg.value.trim()
+    };
+    SospiriApi.post('/api/vouchers/checkout', body).then(function (order) {
+      return SospiriApi.post('/api/payments/simulate/' + encodeURIComponent(order.orderId), { outcome: outcome });
+    }).then(function (res) {
+      if (res.status === 'paid') {
+        completeSuccess(res);
+      } else {
+        showStep('coPay');
+        $('coError').textContent = 'Payment was declined (simulated). No voucher was issued. Please try again.';
+      }
+    }).catch(function (err) {
+      showStep('coPay');
+      $('coError').textContent = err.message || 'Something went wrong. Please try again.';
+    });
+  }
 
   /* ---------- Voucher ---------- */
-  function makeCode() {
-    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
-    var arr = new Uint32Array(8);
-    (window.crypto || window.msCrypto).getRandomValues(arr);
-    for (var i = 0; i < 8; i++) out += chars[arr[i] % chars.length];
-    return 'SOSP-' + out.slice(0, 4) + '-' + out.slice(4);
-  }
   function fmtDate(d) { return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
 
-  function completePayment() {
-    var issued = new Date(), expires = new Date(issued);
-    expires.setFullYear(expires.getFullYear() + 1);
+  function qrText(v) { return v.qr; }
+
+  function completeSuccess(res, toEmail) {
+    var sv = res.voucher;
+    toEmail = toEmail || fields.rEmail.value.trim();
+    saveIssued(res, toEmail);
     var v = {
-      code: makeCode(), amount: state.amount,
-      to: fields.rName.value.trim(), toEmail: fields.rEmail.value.trim(),
-      from: fields.sName.value.trim(), fromEmail: fields.sEmail.value.trim(),
-      message: fields.sMsg.value.trim(),
-      issued: issued.toISOString(), expires: expires.toISOString()
+      code: sv.code,
+      amount: sv.amount_cents / 100,
+      to: sv.recipient_name,
+      from: sv.buyer_name,
+      message: sv.personal_message || '',
+      expires: new Date(sv.expires_at),
+      toEmail: toEmail,
+      qr: null
     };
+    state.token = res.token;
+    v.qr = res.links.redeem; // staff redemption URL on the voucher server
     state.voucher = v;
-    try {
-      var list = JSON.parse(localStorage.getItem('sospiriVouchers') || '[]');
-      list.push(v); localStorage.setItem('sospiriVouchers', JSON.stringify(list));
-    } catch (err) { /* storage unavailable – ignore */ }
+    $('viewOnline').href = res.links.voucher;
 
     $('okEmail').textContent = v.toEmail;
     $('okCode').textContent = v.code;
-    $('okExpiry').textContent = fmtDate(expires);
-    var text = 'Sospiri Gift Card · ' + money(v.amount) + '\nCode: ' + v.code + '\nValid until ' + fmtDate(expires) + '\nIOI Central Boulevard Towers #07-02, Singapore';
+    $('okExpiry').textContent = fmtDate(v.expires);
+    var text = 'Sospiri Gift Card \u00B7 ' + money(v.amount) + '\nCode: ' + v.code + '\nValid until ' + fmtDate(v.expires) + '\nIOI Central Boulevard Towers #07-02, Singapore';
     $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent('A gift for you from ' + v.from + '! ' + text);
     $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Your Sospiri Gift Card') + '&body=' + encodeURIComponent('Hi ' + v.to + ',\n\n' + v.from + ' sent you a Sospiri gift card.\n\n' + text);
     showStep('coSuccess');
@@ -169,7 +210,6 @@
       document.fonts.load('22px Lora'), document.fonts.load('italic 22px Lora')
     ]).catch(function () {}) : Promise.resolve()).then(function () { drawVoucher($('voucherCanvas'), v); });
   }
-  function qrText(v) { return 'SOSPIRI GIFT CARD|' + v.code + '|SGD ' + v.amount; }
 
   /* QR painter */
   function drawQR(canvas, text, px, quiet) {
@@ -267,7 +307,7 @@
     c.fillStyle = '#2b1d16'; c.font = '600 33px Lora, serif';
     spaced(c, v.code, cx, 420, 3, 'center');
     c.fillStyle = '#4a3b31'; c.font = '25px Lora, serif';
-    c.fillText('Valid until ' + fmtDate(new Date(v.expires)), cx, 462, 360);
+    c.fillText('Valid until ' + fmtDate(v.expires), cx, 462, 360);
     c.textAlign = 'center';
     c.fillStyle = '#e05a1a'; c.font = '64px Sacramento, cursive';
     c.fillText('Sospiri Singapore', cx, 540, 360);
@@ -330,4 +370,11 @@
   });
 
   refresh();
+
+  // If the page reloaded after a successful payment, show the same voucher again.
+  var saved = loadIssued();
+  if (saved && saved.res && saved.res.voucher && saved.res.links) {
+    openModal();
+    completeSuccess(saved.res, saved.toEmail);
+  }
 })();

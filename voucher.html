@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Your Sospiri Gift Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Sacramento&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/staff.css">
+</head>
+<body class="voucher-page">
+  <header class="staff-top">
+    <a href="gift-cards.html" class="staff-brand">Sospiri</a>
+    <a href="gift-cards.html">Gift Cards</a>
+  </header>
+
+  <main class="staff-main">
+    <section class="card voucher-card">
+      <p id="loading">Loading your voucher&hellip;</p>
+      <p id="error" class="err" role="alert"></p>
+
+      <div id="content" hidden>
+        <p class="eyebrow">Sospiri Gift Card</p>
+        <h1 class="script" id="amount"></h1>
+
+        <dl class="facts">
+          <dt>Code</dt><dd id="code"></dd>
+          <dt>Balance</dt><dd id="balance"></dd>
+          <dt>Status</dt><dd id="status"></dd>
+          <dt>Valid until</dt><dd id="expires"></dd>
+          <dt>For</dt><dd id="recipient"></dd>
+        </dl>
+        <blockquote id="message" hidden></blockquote>
+
+        <div class="qr-box">
+          <canvas id="qr" width="260" height="260" aria-label="Voucher QR code"></canvas>
+          <p>Show this QR code to our staff at the restaurant.</p>
+        </div>
+
+        <h2>Terms</h2>
+        <ul class="terms">
+          <li>Valid until the expiry date shown. Unused balance after expiry is not refundable.</li>
+          <li>Can be used for food and beverage at Sospiri Singapore only. No cash value.</li>
+          <li>Partial use is allowed. The remaining balance carries forward until expiry.</li>
+          <li>Anyone with this QR code or link can use the voucher. Keep it private.</li>
+          <li>Final terms are provided by Sospiri and may be updated.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer voucher-footer">
+    <div class="dh-credit">
+      <span>Made with &#10084;&#65039; by</span>
+      <a href="https://digitalheroesco.com/" target="_blank" rel="noopener" class="dh-link" aria-label="Digital Heroes">
+        <img src="assets/images/dh-logo-on-light.webp" alt="Digital Heroes logo" height="28">
+        <span>Digital Heroes</span>
+      </a>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/qr.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (id) { return document.getElementById(id); };
+      var token = new URLSearchParams(location.search).get('t');
+      var LABELS = {
+        active: 'Active', partially_redeemed: 'Partially used', fully_redeemed: 'Fully used',
+        expired: 'Expired', cancelled: 'Cancelled', refunded: 'Refunded'
+      };
+
+      function money(c) { return 'SGD ' + (c / 100).toFixed(2); }
+      function fmt(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+
+      // The QR points to the staff redemption page. Staff must sign in before redeeming.
+      function drawQR(text) {
+        var qr = window.makeQR(text), canvas = $('qr'), quiet = 4, px = 260;
+        var cell = Math.floor(px / (qr.size + quiet * 2)), total = cell * (qr.size + quiet * 2);
+        canvas.width = canvas.height = total;
+        var c = canvas.getContext('2d');
+        c.fillStyle = '#ffffff'; c.fillRect(0, 0, total, total);
+        c.fillStyle = '#2b1d16';
+        for (var y = 0; y < qr.size; y++) for (var x = 0; x < qr.size; x++)
+          if (qr.modules[y][x]) c.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
+      }
+
+      if (!token) {
+        $('loading').hidden = true;
+        $('error').textContent = 'This voucher link is incomplete. Please use the link from your email.';
+        return;
+      }
+
+      SospiriApi.post('/api/vouchers/lookup', { token: token }).then(function (res) {
+        var v = res.voucher;
+        $('loading').hidden = true;
+        $('content').hidden = false;
+        $('amount').textContent = money(v.amount_cents);
+        $('code').textContent = v.code;
+        $('balance').textContent = money(v.balance_cents);
+        $('status').textContent = LABELS[v.status] || v.status;
+        $('expires').textContent = fmt(v.expires_at);
+        $('recipient').textContent = v.recipient_name;
+        if (v.personal_message) {
+          $('message').textContent = '\u201C' + v.personal_message + '\u201D';
+          $('message').hidden = false;
+        }
+        drawQR(location.origin + '/staff/redeem.html?t=' + encodeURIComponent(token));
+        document.title = 'Sospiri Gift Card \u00B7 ' + v.code;
+      }).catch(function (err) {
+        $('loading').hidden = true;
+        $('error').textContent = err.status === 404
+          ? 'We could not find this voucher. Please check the link or contact Sospiri.'
+          : 'Something went wrong. Please try again later.';
+      });
+    })();
+  </script>
+</body>
+</html>
