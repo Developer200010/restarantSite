@@ -113,3 +113,40 @@ ${remote(popup)}
 fs.mkdirSync(path.join(ROOT, 'squarespace'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'squarespace', 'gift-card-block.html'), out + out2);
 console.log('[squarespace] wrote squarespace/gift-card-block.html');
+
+/* ---------------------------------------------------------------------------
+ * HOME PAGE: squarespace/home-block.html
+ * Hero, Our Story, Venues and Menus from index.html, as one Code Block.
+ * Pure HTML + CSS (no scripts), so it also shows correctly inside the Squarespace editor.
+ * Images and styles load from the voucher server (Vercel). Header, promo bar and footer stay Squarespace's.
+ *
+ *   SOSPIRI_API_BASE=https://vouchers.sospiri.sg RESERVE_URL=https://... node scripts/build-squarespace.js
+ * ------------------------------------------------------------------------- */
+const HOME_BASE = DEFAULT_BASE.replace(/\/$/, '');
+const RESERVE_URL = process.env.RESERVE_URL || '#reserve';
+const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const hStart = home.indexOf('<section class="hero" id="reserve">');
+const hEnd = home.indexOf('</main>', hStart);
+if (hStart < 0 || hEnd < 0) throw new Error('Home sections not found in index.html');
+const homeSections = home.slice(hStart, hEnd).trimEnd()
+  .replace(/src="assets\//g, 'src="' + HOME_BASE + '/assets/')
+  .replace(/url\('assets\//g, "url('" + HOME_BASE + '/assets/')
+  .replace(/href="#reserve"/g, 'href="' + RESERVE_URL + '"');
+
+const homeOut = `<!--
+  SOSPIRI HOME PAGE: paste this whole file into ONE Squarespace Code Block (Display: HTML) on the Home page.
+  Contains: Hero, Our Story, Venues, Menus (exactly like the custom site). Header, promo bar and footer are Squarespace's.
+  Generated from index.html by scripts/build-squarespace.js. To change text or images: edit index.html, re-run, paste again.
+  Styles: ${HOME_BASE}/css/home-widget.css
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Sacramento&family=Italianno&display=swap">
+<link rel="stylesheet" href="${HOME_BASE}/css/home-widget.css">
+
+<div class="sospiri-home">
+    ${homeSections}
+</div>
+`;
+fs.writeFileSync(path.join(ROOT, 'squarespace', 'home-block.html'), homeOut);
+console.log('[squarespace] wrote squarespace/home-block.html');

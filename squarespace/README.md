@@ -71,7 +71,14 @@ Create these in **Website → Pages** (Main Navigation):
 **Header button:** Edit site header → Button → "Reserve a Table" → link to the reservation page (SevenRooms).
 **Announcement bar:** Pages → Announcement Bar → e.g. "Celebrate Valentine's Day at Sospiri – VIEW THE MENU" (styled plum by the CSS).
 
-### Home page sections (copy text from `index.html`, images from `assets/images/`)
+### Home page: custom code (recommended, exactly like the custom site)
+1. Home → Edit → remove the template sections → **Add section → Blank**, Content width **Full**, smallest padding.
+2. **Add block → Code**, paste all of `home-block.html`, turn off "Display Source", stretch the block to the full width.
+3. Save. The hero, Our Story, Venues and Menus look exactly like the custom site (works in the editor too, no scripts).
+Changes to text or images: edit `index.html`, run `node scripts/build-squarespace.js`, paste `home-block.html` again.
+Set the "Reserve a Table" link with `RESERVE_URL=https://... node scripts/build-squarespace.js`.
+
+### Home page sections with Squarespace blocks (alternative, client-editable)
 1. **Hero**: section with background image `hero.jpg` (dark overlay). Image block `sospiri-logo.png`, text "South Italian Restaurant & Rooftop Bar · Singapore", buttons *Reserve a Table* (Primary) and *View Menus* (Secondary → `#menus`).
 2. **Our Story**: Paragraph 3 "Our Story", Heading 2 "Fresh Southern Italian flavours…", two paragraphs, small "Part of the illido Group". Images `story-1/2/3.jpg`.
 3. **Venues**: 3 columns (or Auto layout → Cards): image `venue-restaurant.jpg` / `venue-bar.jpg` / `venue-private.jpg`, label (Paragraph 3), Heading 3 title, text, Tertiary button (*View Menus ↗*, *Bar Menu ↗*, *Make an Enquiry ↗*).
