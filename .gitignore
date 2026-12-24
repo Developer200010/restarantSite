@@ -6,3 +6,4 @@ node_modules/
 public/
 .vercel/
 .env
+css/gift-widget.css

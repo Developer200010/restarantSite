@@ -1,0 +1,26 @@
+<!--
+  SOSPIRI · Squarespace FOOTER code injection: "Made with ❤️ by Digital Heroes" credit.
+  Paste into: Settings → Developer tools → Code Injection → FOOTER   (Core plan or higher)
+  The credit is added at the bottom of the Squarespace footer on every page.
+  The logo is the official Digital Heroes logo, served from the voucher server's assets.
+-->
+<style>
+  .dh-credit-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 20px 22px;
+    font-family:'Lora',Georgia,serif;font-size:15px;color:#2b1d16;background:#e05a1a;border-top:1px solid rgba(43,29,22,.25)}
+  .dh-credit-bar a{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:#fff;text-decoration:none;transition:opacity .2s}
+  .dh-credit-bar a:hover{opacity:.8}
+  .dh-credit-bar img{height:26px;width:auto;display:block}
+</style>
+<script>
+  (function () {
+    var base = String(window.SOSPIRI_API_BASE || '').replace(/\/$/, '');
+    var bar = document.createElement('div');
+    bar.className = 'dh-credit-bar';
+    bar.innerHTML = '<span>Made with \u2764\uFE0F by</span>' +
+      '<a href="https://digitalheroesco.com/" target="_blank" rel="noopener" aria-label="Digital Heroes">' +
+      (base ? '<img src="' + base + '/assets/images/dh-logo-light-on-dark.webp" alt="Digital Heroes logo" height="26">' : '') +
+      '<span>Digital Heroes</span></a>';
+    var footer = document.getElementById('footer-sections') || document.querySelector('footer');
+    (footer || document.body).appendChild(bar);
+  })();
+</script>

@@ -2,6 +2,12 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+
+  // Embedded in Squarespace, the widget sits inside a page section. Move the checkout popup and
+  // toast (wrapped in .sg-portal) to <body> so they cover the whole screen above the site header.
+  Array.prototype.forEach.call(document.querySelectorAll('.sg-portal'), function (p) {
+    if (p.parentNode !== document.body) document.body.appendChild(p);
+  });
   var state = { amount: 100, voucher: null, token: null };
 
   var form = $('giftForm'), payBtn = $('payBtn'), payNote = $('payNote');

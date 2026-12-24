@@ -19,3 +19,7 @@ for (const item of ITEMS) {
   fs.cpSync(from, path.join(out, item), { recursive: true });
 }
 console.log(`[build] copied ${ITEMS.length} site items to public/`);
+
+// Scoped stylesheet for the Squarespace gift card widget (see squarespace/README.md).
+fs.writeFileSync(path.join(out, 'css', 'gift-widget.css'), require('./build-widget-css').build());
+console.log('[build] wrote css/gift-widget.css');
