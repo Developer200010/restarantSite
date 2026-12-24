@@ -165,3 +165,22 @@ body.modal-open{overflow:hidden}
   .co-sub{font-size:16px}
   .code-big{font-size:26px}
 }
+
+/* Voucher link on the success screen (customer tracks balance with it, no account needed) */
+.link-box{border:1px solid var(--line);background:#fff;padding:16px 18px;margin-bottom:18px}
+.link-hint{font-size:14px;color:#6a5a4e;margin:0 0 12px;line-height:1.5}
+.link-row{display:flex;gap:10px}
+.link-row input{flex:1;min-width:0;height:49px;padding:0 14px;border:1px solid var(--line);background:#fbf8f4;font-family:var(--body);font-size:14px;color:#2b1d16}
+.link-row input:focus{outline:2px solid var(--orange);outline-offset:-1px}
+.link-row .ghost-btn{flex:none;padding:0 20px}
+@media (max-width:560px){.link-row{flex-direction:column}.link-row .ghost-btn{width:100%}}
+/* Link field and Copy button: same height, joined into one control */
+.modal-panel .link-row{gap:0;align-items:stretch}
+.modal-panel .link-row input,
+.modal-panel .link-row .ghost-btn{height:52px;box-sizing:border-box;margin:0}
+.modal-panel .link-row input{border-right:0;padding:0 16px;font-size:15px;line-height:52px;text-overflow:ellipsis;color:#4a3a30}
+.modal-panel .link-row .ghost-btn{display:inline-flex;align-items:center;justify-content:center;min-width:150px;padding:0 22px;font-size:13px}
+@media (max-width:560px){
+  .modal-panel .link-row{gap:10px}
+  .modal-panel .link-row input{border-right:1px solid var(--line)}
+}

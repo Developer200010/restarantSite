@@ -194,11 +194,13 @@
     v.qr = res.links.redeem; // staff redemption URL on the voucher server
     state.voucher = v;
     $('viewOnline').href = res.links.voucher;
+    $('voucherLink').value = res.links.voucher;
+    v.link = res.links.voucher;
 
     $('okEmail').textContent = v.toEmail;
     $('okCode').textContent = v.code;
     $('okExpiry').textContent = fmtDate(v.expires);
-    var text = 'Sospiri Gift Card \u00B7 ' + money(v.amount) + '\nCode: ' + v.code + '\nValid until ' + fmtDate(v.expires) + '\nIOI Central Boulevard Towers #07-02, Singapore';
+    var text = 'Sospiri Gift Card \u00B7 ' + money(v.amount) + '\nCode: ' + v.code + '\nValid until ' + fmtDate(v.expires) + '\nCheck balance and QR: ' + v.link + '\nIOI Central Boulevard Towers #07-02, Singapore';
     $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent('A gift for you from ' + v.from + '! ' + text);
     $('shareMail').href = 'mailto:?subject=' + encodeURIComponent('Your Sospiri Gift Card') + '&body=' + encodeURIComponent('Hi ' + v.to + ',\n\n' + v.from + ' sent you a Sospiri gift card.\n\n' + text);
     showStep('coSuccess');
@@ -275,8 +277,14 @@
     spaced(c, 'GIFT VOUCHER', 70, 202, 6, 'left');
 
     // amount
-    c.fillStyle = '#ffffff'; c.font = '230px Italianno, cursive';
-    c.fillText('SGD ' + v.amount, 60, 404);
+    // Shrink large amounts (e.g. SGD 2500) so they stay inside the card frame.
+    c.fillStyle = '#ffffff';
+    var amountText = 'SGD ' + v.amount, amountSize = 230;
+    c.font = amountSize + 'px Italianno, cursive';
+    while (c.measureText(amountText).width > SPLIT - 130 && amountSize > 120) {
+      amountSize -= 10; c.font = amountSize + 'px Italianno, cursive';
+    }
+    c.fillText(amountText, 60, 404);
 
     // for / from
     c.font = '600 22px Lora, serif'; c.fillStyle = '#ffb386';
@@ -306,9 +314,10 @@
     c.drawImage(qc, 0, 0, qsz, qsz, cx - 122, 107, 244, 244);
     c.fillStyle = '#2b1d16'; c.font = '600 33px Lora, serif';
     spaced(c, v.code, cx, 420, 3, 'center');
-    c.fillStyle = '#4a3b31'; c.font = '25px Lora, serif';
-    c.fillText('Valid until ' + fmtDate(v.expires), cx, 462, 360);
+    // All stub text is centred on the stub so nothing runs past the card edge.
     c.textAlign = 'center';
+    c.fillStyle = '#4a3b31'; c.font = '25px Lora, serif';
+    c.fillText('Valid until ' + fmtDate(v.expires), cx, 462, 340);
     c.fillStyle = '#e05a1a'; c.font = '64px Sacramento, cursive';
     c.fillText('Sospiri Singapore', cx, 540, 360);
     c.fillStyle = '#4a3b31'; c.font = '20px Lora, serif';
@@ -354,9 +363,11 @@
     }
   }
   $('copyCode').addEventListener('click', function () { if (state.voucher) copy(state.voucher.code, 'Code copied'); });
+  $('copyLink').addEventListener('click', function () { if (state.voucher) copy(state.voucher.link, 'Link copied'); });
+  $('voucherLink').addEventListener('focus', function () { this.select(); });
   $('shareBtn').addEventListener('click', function () {
     var v = state.voucher; if (!v) return;
-    var text = 'Sospiri Gift Card \u00B7 ' + money(v.amount) + ' \u00B7 Code ' + v.code;
+    var text = 'Sospiri Gift Card \u00B7 ' + money(v.amount) + ' \u00B7 Code ' + v.code + '\nCheck balance and QR: ' + v.link;
     $('voucherCanvas').toBlob(function (blob) {
       var file = blob ? new File([blob], 'Sospiri-Voucher.png', { type: 'image/png' }) : null;
       if (navigator.canShare && file && navigator.canShare({ files: [file] })) {

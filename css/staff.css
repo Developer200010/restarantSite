@@ -310,3 +310,41 @@ body.signed-out .staff-top { display: none; }
   .card { padding: 18px; }
   .facts { grid-template-columns: 1fr; }
 }
+
+/* ---------- Skeleton loaders (js/skeleton.js) ---------- */
+.sk, .is-loading {
+  background: linear-gradient(90deg, #f0e8e1 25%, #faf6f2 37%, #f0e8e1 63%);
+  background-size: 400% 100%;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+.sk { display: inline-block; height: .9em; max-width: 100%; vertical-align: middle; }
+.is-loading { color: transparent !important; user-select: none; pointer-events: none; min-height: 1em; }
+.is-loading * { visibility: hidden; }
+b.is-loading, small.is-loading, span.is-loading { display: inline-block; min-width: 7em; }
+.stat b.is-loading { min-width: 8.5em; line-height: 1.1; }
+.stat small.is-loading { display: block; width: 60%; margin-top: 6px; }
+p.is-loading { width: 220px; max-width: 70%; }
+.balance-of.is-loading { width: 160px; }
+.sk-row td { padding-top: 15px; padding-bottom: 15px; }
+.sk-row:hover td { background: transparent; }
+.status-list .sk-item .bar { background: #f4ede6; }
+.sk-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.sk-pills .sk { width: 120px; height: 28px; border-radius: 999px; }
+@keyframes sk-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@media (prefers-reduced-motion: reduce) { .sk, .is-loading { animation: none; } }
+
+/* Full-page skeleton while the sign-in state is checked */
+.boot-skel { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.boot-side { background: linear-gradient(180deg, #4d0c35 0%, #2c0720 100%); padding: 28px 18px; display: flex; flex-direction: column; gap: 14px; }
+.boot-side .sk { background: rgba(255, 255, 255, .12); animation: none; height: 34px; width: 100%; border-radius: 10px; }
+.boot-side .sk:first-child { height: 40px; width: 70%; margin-bottom: 14px; }
+.boot-main { padding: 28px 32px; display: flex; flex-direction: column; gap: 14px; }
+.boot-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 10px 0; }
+.boot-stats .stat { display: flex; flex-direction: column; gap: 10px; }
+.boot-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 900px) {
+  .boot-skel { grid-template-columns: 1fr; }
+  .boot-side { display: none; }
+  .boot-main { padding: 20px 16px; }
+}

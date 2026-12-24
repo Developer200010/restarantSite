@@ -70,6 +70,7 @@
   /* ---------- Sign-in / sign-out ---------- */
   function showLogin(message) {
     me = null;
+    SospiriSkel.bootDone();
     shownView = null; // force a fresh load of the current view after the next sign-in
     document.body.classList.add('signed-out');
     $('app').hidden = true;
@@ -81,6 +82,7 @@
   function start(user) {
     if (user.role !== 'admin') return showLogin('This account does not have admin access.');
     me = user;
+    SospiriSkel.bootDone();
     document.body.classList.remove('signed-out');
     $('loginPanel').hidden = true;
     $('app').hidden = false;
@@ -147,7 +149,11 @@
   });
 
   /* ---------- Overview ---------- */
+  var OVERVIEW_STATS = ['stOutstanding', 'stSold', 'stSoldCount', 'stRedeemed', 'stComp', 'stToday', 'stTodayCount'];
   function loadOverview() {
+    SospiriSkel.on(OVERVIEW_STATS);
+    $('statusList').innerHTML = SospiriSkel.statusRows(STATUS_ORDER.length);
+    $('activityList').innerHTML = SospiriSkel.list(5);
     api(SospiriApi.get('/api/admin/summary')).then(function (s) {
       $('stOutstanding').textContent = money(s.outstanding_cents);
       $('stSold').textContent = money(s.sold.amount_cents);
@@ -169,7 +175,11 @@
 
       $('activityList').innerHTML = s.recentActivity.length ? s.recentActivity.map(activityItem).join('')
         : '<li class="muted">No activity yet.</li>';
-    }).catch(function () {});
+    }).catch(function (err) {
+      if (err.status === 401) return;
+      $('statusList').innerHTML = '';
+      $('activityList').innerHTML = '<li class="err">' + esc(err.message) + '</li>';
+    }).then(function () { SospiriSkel.off(OVERVIEW_STATS); });
   }
   function activityItem(a) {
     var voucher = a.code ? ' <a href="#vouchers/' + a.voucher_id + '">' + esc(a.code) + '</a>' : '';
@@ -186,6 +196,7 @@
   function loadVouchers() {
     var q = $('vSearch').value.trim(), st = $('filterStatus').value;
     var url = '/api/admin/vouchers?q=' + encodeURIComponent(q) + (st ? '&status=' + encodeURIComponent(st) : '');
+    $('voucherRows').innerHTML = SospiriSkel.rows(7, 6);
     api(SospiriApi.get(url)).then(function (r) {
       $('voucherRows').innerHTML = r.vouchers.length ? r.vouchers.map(function (v) {
         return '<tr class="clickable" data-id="' + v.id + '">' +
@@ -208,14 +219,27 @@
 
   /* ---------- Voucher detail drawer ---------- */
   var openId = null;
+  var DRAWER_TEXT = ['dCode', 'dBalance', 'dOf'];
   function openDrawer(id) {
     openId = id;
     $('drawer').hidden = false;
     $('drawer').classList.remove('has-error');
-    $('dCode').textContent = 'Loading\u2026';
+    // Skeleton while the voucher loads.
+    $('dCode').textContent = 'SOSP-0000-0000';
     $('dStatus').innerHTML = '';
+    $('dBalance').textContent = 'SGD 000.00';
+    $('dOf').textContent = 'remaining of SGD 000.00';
+    $('dProgress').style.width = '0';
+    $('dMessage').hidden = true;
+    $('dActions').innerHTML = '';
+    SospiriSkel.on(DRAWER_TEXT);
+    $('dFacts').innerHTML = SospiriSkel.facts(8);
+    $('dRedemptions').innerHTML = SospiriSkel.rows(4, 2);
+    $('dOrders').innerHTML = SospiriSkel.rows(4, 1);
+    $('dAudit').innerHTML = SospiriSkel.list(3);
     api(SospiriApi.get('/api/admin/vouchers/' + id)).then(function (d) {
       if (openId !== id) return;
+      SospiriSkel.off(DRAWER_TEXT);
       var v = d.voucher;
       $('dCode').textContent = v.code || 'Pending voucher #' + v.id;
       $('dStatus').innerHTML = badge(v.status);
@@ -261,6 +285,7 @@
       }).join('') : '<li class="muted">No history.</li>';
     }).catch(function (err) {
       if (err.status === 401 || openId !== id) return;
+      SospiriSkel.off(DRAWER_TEXT);
       // Show only the error: hide balance, actions and the empty tables.
       $('drawer').classList.add('has-error');
       $('dCode').textContent = err.status === 404 ? 'Voucher not available' : 'Could not load voucher';
@@ -301,6 +326,7 @@
 
   /* ---------- Redemptions ---------- */
   function loadRedemptions() {
+    $('redemptionRows').innerHTML = SospiriSkel.rows(6, 6);
     api(SospiriApi.get('/api/admin/redemptions?q=' + encodeURIComponent($('rSearch').value.trim()))).then(function (r) {
       $('redemptionRows').innerHTML = r.redemptions.length ? r.redemptions.map(function (x) {
         return '<tr><td>' + esc(fmt(x.created_at)) + '</td><td><a href="#vouchers/' + x.voucher_id + '">' + esc(x.code) + '</a></td><td>' +
@@ -322,6 +348,9 @@
       expiresOn: $('cExpires').value,
       reason: $('cReason').value.trim()
     };
+    var submitBtn = form.querySelector('button[type=submit]');
+    var submitLabel = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Issuing\u2026'; }
     api(SospiriApi.post('/api/admin/vouchers/complimentary', body)).then(function (res) {
       var link = window.location.origin + '/voucher.html?t=' + encodeURIComponent(res.token);
       $('compResult').innerHTML = '<b>Issued ' + esc(res.voucher.code) + ' for ' + esc(money(res.voucher.amount_cents)) + '.</b><br>' +
@@ -329,7 +358,8 @@
         '<br><a href="#vouchers/' + res.voucher.id + '">Open voucher details</a>';
       $('compResult').hidden = false;
       form.reset();
-    }).catch(function (err) { if (err.status !== 401) setText('compErr', err.message); });
+    }).catch(function (err) { if (err.status !== 401) setText('compErr', err.message); })
+      .then(function () { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; } });
   });
 
   /* ---------- Settings ---------- */
@@ -368,13 +398,22 @@
 
   function loadSettings() {
     setText('denomErr', '');
+    $('denomRows').innerHTML = SospiriSkel.rows(5, 4);
+    $('denomPreview').innerHTML = '<span class="sk-pills">' + SospiriSkel.bar('120px') + SospiriSkel.bar('120px') + SospiriSkel.bar('120px') + '</span>';
+    $('denomCount').textContent = '0 of 0 on sale';
+    SospiriSkel.on(['denomCount']);
     api(SospiriApi.get('/api/admin/settings')).then(function (s) {
       if (!s || !Array.isArray(s.denominations)) { setText('denomErr', OUTDATED); return; }
       applySettings(s);
       setDuration('defVal', 'defUnit', s.defaultValidityDays);
       if (!$('addVal').value) setDuration('addVal', 'addUnit', s.defaultValidityDays);
       if (!$('bulkVal').value) setDuration('bulkVal', 'bulkUnit', s.defaultValidityDays);
-    }).catch(function (err) { if (err.status !== 401) setText('denomErr', explain(err)); });
+    }).catch(function (err) {
+      if (err.status === 401) return;
+      setText('denomErr', explain(err));
+      $('denomRows').innerHTML = emptyRow(5, 'Could not load amounts.');
+      $('denomPreview').innerHTML = '';
+    }).then(function () { SospiriSkel.off(['denomCount']); });
   }
   function applySettings(s) {
     if (!s || !Array.isArray(s.denominations)) { setText('denomErr', OUTDATED); return; }
@@ -583,6 +622,7 @@
 
   /* ---------- Audit ---------- */
   function loadAudit() {
+    $('auditRows').innerHTML = SospiriSkel.rows(5, 8);
     api(SospiriApi.get('/api/admin/audit')).then(function (r) {
       $('auditRows').innerHTML = r.entries.length ? r.entries.map(function (a) {
         var voucher = a.voucher_id == null ? '\u2014'
@@ -590,6 +630,6 @@
         return '<tr><td>' + esc(fmt(a.created_at)) + '</td><td>' + esc(ACTIONS[a.action] || a.action) + '</td><td>' +
           voucher + '</td><td>' + esc(a.actor) + '</td><td class="muted">' + esc(details(a.details)) + '</td></tr>';
       }).join('') : emptyRow(5, 'No entries yet.');
-    }).catch(function () {});
+    }).catch(function (err) { if (err.status !== 401) $('auditRows').innerHTML = emptyRow(5, err.message); });
   }
 })();

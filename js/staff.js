@@ -50,6 +50,7 @@
   /* ---------- Sign-in / sign-out ---------- */
   function showLogin(message) {
     me = null;
+    SospiriSkel.bootDone();
     document.body.classList.add('signed-out');
     $('app').hidden = true;
     $('loginPanel').hidden = false;
@@ -58,6 +59,7 @@
   }
   function showApp(user) {
     me = user;
+    SospiriSkel.bootDone();
     document.body.classList.remove('signed-out');
     $('loginPanel').hidden = true;
     $('app').hidden = false;
@@ -129,7 +131,10 @@
   }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
+  var OVERVIEW_STATS = ['stTodayAmount', 'stTodayCount', 'stMineAmount', 'stMineCount'];
   function loadOverview() {
+    SospiriSkel.on(OVERVIEW_STATS);
+    $('recentRows').innerHTML = SospiriSkel.rows(6, 5);
     SospiriApi.get('/api/staff/overview').then(function (o) {
       $('stTodayAmount').textContent = money(o.today.amount_cents);
       $('stTodayCount').textContent = plural(o.today.count, 'redemption') + ' by all staff';
@@ -138,7 +143,7 @@
       $('recentRows').innerHTML = redemptionRows(o.recent, 6);
     }).catch(function (err) {
       if (!sessionEnded(err)) $('recentRows').innerHTML = emptyRow(6, err.message);
-    });
+    }).then(function () { SospiriSkel.off(OVERVIEW_STATS); });
   }
 
   /* ---------- History ---------- */
@@ -146,6 +151,7 @@
   function loadHistory() {
     var q = $('hSearch').value.trim();
     var url = '/api/staff/redemptions?q=' + encodeURIComponent(q) + ($('hMine').checked ? '&mine=1' : '');
+    $('historyRows').innerHTML = SospiriSkel.rows(6, 6);
     SospiriApi.get(url).then(function (r) {
       $('historyRows').innerHTML = redemptionRows(r.redemptions, 6);
     }).catch(function (err) {
@@ -165,7 +171,24 @@
     else if (!current) { $('voucherBox').hidden = true; $('clearBtn').hidden = true; $('ident').focus(); }
   }
 
+  var VOUCHER_TEXT = ['vCode', 'vBalance', 'vOf'];
+  function showVoucherSkeleton() {
+    $('voucherBox').hidden = false;
+    $('vCode').textContent = 'SOSP-0000-0000';
+    $('vStatus').innerHTML = '';
+    $('vBalance').textContent = 'SGD 000.00';
+    $('vOf').textContent = 'remaining of SGD 000.00';
+    $('vProgress').style.width = '0';
+    $('vMessage').hidden = true;
+    $('redeemForm').hidden = true;
+    setText('statusNote', '');
+    SospiriSkel.on(VOUCHER_TEXT);
+    $('vFacts').innerHTML = SospiriSkel.facts(5);
+    $('vHistory').innerHTML = SospiriSkel.rows(4, 2);
+  }
+
   function render(v, rows) {
+    SospiriSkel.off(VOUCHER_TEXT);
     current = { code: v.code };
     balanceCents = v.balance_cents;
     // Keep the open voucher in the URL (by code, not by the secret token) so refresh restores it.
@@ -206,15 +229,19 @@
 
   function lookup(id) {
     setText('lookupErr', ''); setText('redeemErr', ''); setText('redeemMsg', '');
+    showVoucherSkeleton();
+    var lookupBtn = $('lookupForm').querySelector('button[type=submit]');
+    lookupBtn.disabled = true;
     return SospiriApi.post('/api/staff/lookup', id).then(function (res) {
       render(res.voucher, res.redemptions);
     }).catch(function (err) {
+      SospiriSkel.off(VOUCHER_TEXT);
       if (sessionEnded(err)) return;
       current = null;
       $('voucherBox').hidden = true;
       history.replaceState(null, '', location.pathname + '#redeem');
       setText('lookupErr', err.message);
-    });
+    }).then(function () { lookupBtn.disabled = false; });
   }
 
   $('lookupForm').addEventListener('submit', function (e) {
