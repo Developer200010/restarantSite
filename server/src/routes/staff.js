@@ -10,9 +10,11 @@ const config = require('../config');
 const router = express.Router();
 
 // Development convenience: test credentials to prefill the sign-in form.
-// Only in simulate mode and never with NODE_ENV=production, so real credentials are never exposed.
+// Only in simulate mode. On a production host (NODE_ENV=production, e.g. Vercel) it also needs
+// DEMO_LOGIN_PREFILL=true, an explicit opt-in for client demos. Never enable it with real payments.
 router.get('/dev-login', (req, res) => {
-  if (config.paymentMode !== 'simulate' || process.env.NODE_ENV === 'production') {
+  const demoAllowed = process.env.NODE_ENV !== 'production' || process.env.DEMO_LOGIN_PREFILL === 'true';
+  if (config.paymentMode !== 'simulate' || !demoAllowed) {
     return res.status(404).json({ error: 'Not found.' });
   }
   const parse = (pair) => {
