@@ -15,7 +15,7 @@ Files in this folder:
 |---|---|
 | `custom.css` | Website → Pages → Custom Code → **Custom CSS** |
 | `header-injection.html` | Settings → Developer tools → Code Injection → **Header** |
-| `footer-injection.html` | Settings → Developer tools → Code Injection → **Footer** |
+| `footer-block.html` | A **Code Block** in the site **footer** (Edit → bottom of page → Edit Footer) |
 | `gift-card-block.html` | A **Code Block** on the Gift Cards page |
 
 > **Plan:** Code Injection and scripts in Code Blocks need the Squarespace **Core** plan (formerly Business) or higher. Custom CSS works on every plan.
@@ -48,7 +48,7 @@ Squarespace → **Website → Site Styles**:
 ## Step 3: Code (10 min)
 1. **Custom CSS**: paste all of `custom.css`.
 2. **Header code injection**: paste `header-injection.html`. Edit the line `window.SOSPIRI_API_BASE = '...'` to your voucher server address.
-3. **Footer code injection**: paste `footer-injection.html` (adds "Made with ❤️ by Digital Heroes" with the official logo).
+3. **Footer code injection**: leave it **empty**. The footer, including "Made with ❤️ by Digital Heroes", is now `footer-block.html` (see Step 4, item 5).
 4. Save.
 
 How to use the styles while editing text:
@@ -83,7 +83,7 @@ Set the "Reserve a Table" link with `RESERVE_URL=https://... node scripts/build-
 2. **Our Story**: Paragraph 3 "Our Story", Heading 2 "Fresh Southern Italian flavours…", two paragraphs, small "Part of the illido Group". Images `story-1/2/3.jpg`.
 3. **Venues**: 3 columns (or Auto layout → Cards): image `venue-restaurant.jpg` / `venue-bar.jpg` / `venue-private.jpg`, label (Paragraph 3), Heading 3 title, text, Tertiary button (*View Menus ↗*, *Bar Menu ↗*, *Make an Enquiry ↗*).
 4. **Menus** (anchor `menus`: Section → Anchor link): Paragraph 3 "Our Menus", Heading 2 "What We Serve", Auto layout → Cards with 5 items: Ala Carte, Set Lunch, Weekend Brunch, Bar, Set Menus (images `menu-*.jpg`, each linking to its menu PDF).
-5. **Footer** (Edit footer): orange background (`#e05a1a`), contact `+65 9478 0906`, `book@sospiri.sg`, address "IOI Central Boulevard Towers #07-02", social links, newsletter block. The Digital Heroes credit is added automatically.
+5. **Footer** (custom code, on every page): Edit → scroll to the bottom → **Edit Footer** → delete its blocks → **Add Block → Code** → paste all of `footer-block.html` → Display Source **off** → Save. It is the custom site's footer exactly: logo, Find Us, Contact, Hours, newsletter, footer links, legal line and the Digital Heroes credit.
 
 ## Step 5: Gift Cards page with the live purchase form (10 min)
 1. **Pages → + → Blank page**, name it `Gift Cards` (URL slug `gift-cards`).

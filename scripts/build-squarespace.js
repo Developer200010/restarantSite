@@ -92,7 +92,10 @@ ${remote(popup)}
   });
   // Styles, then scripts in order (qr -> api -> gift).
   // Show the form only once its styles are in, so it never flashes unstyled.
-  function ready() { root.classList.add('sg-ready'); }
+  // Both wrappers: the form, and the portal holding the checkout popup and toast.
+  function ready() {
+    document.querySelectorAll('.sospiri-gift').forEach(function (el) { el.classList.add('sg-ready'); });
+  }
   var css = document.getElementById('sospiriGiftCss');
   if (css) { ready(); } else {
     css = document.createElement('link');
@@ -150,3 +153,43 @@ const homeOut = `<!--
 `;
 fs.writeFileSync(path.join(ROOT, 'squarespace', 'home-block.html'), homeOut);
 console.log('[squarespace] wrote squarespace/home-block.html');
+
+/* ---------------------------------------------------------------------------
+ * SITE FOOTER: squarespace/footer-block.html
+ * The custom site's footer (logo, Find Us, Contact, Hours, newsletter, footer nav, legal line and the
+ * "Made with ❤️ by Digital Heroes" credit), as one Code Block in the Squarespace SITE FOOTER, so it
+ * shows on every page. Uses the same home-widget.css as the home page block.
+ * ------------------------------------------------------------------------- */
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=' +
+  encodeURIComponent('IOI Central Boulevard Towers, 2 Central Boulevard, Singapore 018916');
+const fStart = home.indexOf('<footer class="site-footer">');
+const fEnd = home.indexOf('</footer>', fStart);
+if (fStart < 0 || fEnd < 0) throw new Error('Footer not found in index.html');
+const footerHtml = home.slice(fStart, fEnd + '</footer>'.length)
+  .replace(/src="assets\//g, 'src="' + HOME_BASE + '/assets/')
+  .replace('href="#" class="footer-logo"', 'href="/" class="footer-logo"')
+  .replace('href="#" class="footer-link"', 'href="' + MAPS_URL + '" target="_blank" rel="noopener noreferrer" class="footer-link"')
+  .replace(/href="#menus"/g, 'href="/#menus"')
+  .replace(/href="gift-cards\.html"/g, 'href="/gift-cards"')
+  .replace('<a href="#">Staff Verification</a>', '<a href="' + HOME_BASE + '/staff/redeem.html" target="_blank" rel="noopener">Staff Verification</a>');
+if (/href="#"/.test(footerHtml)) console.warn('[squarespace] footer still has href="#" links');
+
+const footerOut = `<!--
+  SOSPIRI SITE FOOTER: paste this whole file into ONE Code Block (Display: HTML) in the Squarespace
+  SITE FOOTER (Edit → scroll to the bottom → Edit Footer). It then shows on every page.
+  Includes the "Made with ❤️ by Digital Heroes" credit, so the Footer code injection is not needed.
+  No scripts in this block, so it also shows inside the editor. The newsletter form is handled by the
+  Header code injection (header-injection.html).
+  Generated from index.html by scripts/build-squarespace.js. Styles: ${HOME_BASE}/css/home-widget.css
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Sacramento&family=Italianno&display=swap">
+<link rel="stylesheet" href="${HOME_BASE}/css/home-widget.css">
+
+<div class="sospiri-home sospiri-footer">
+  ${footerHtml}
+</div>
+`;
+fs.writeFileSync(path.join(ROOT, 'squarespace', 'footer-block.html'), footerOut);
+console.log('[squarespace] wrote squarespace/footer-block.html');

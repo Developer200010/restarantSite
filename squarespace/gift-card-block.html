@@ -193,7 +193,10 @@
   });
   // Styles, then scripts in order (qr -> api -> gift).
   // Show the form only once its styles are in, so it never flashes unstyled.
-  function ready() { root.classList.add('sg-ready'); }
+  // Both wrappers: the form, and the portal holding the checkout popup and toast.
+  function ready() {
+    document.querySelectorAll('.sospiri-gift').forEach(function (el) { el.classList.add('sg-ready'); });
+  }
   var css = document.getElementById('sospiriGiftCss');
   if (css) { ready(); } else {
     css = document.createElement('link');

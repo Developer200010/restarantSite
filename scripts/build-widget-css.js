@@ -21,6 +21,9 @@ function scopeSelector(sel, scope) {
   if (s === ':root' || s === 'html' || s === 'body') return scope;
   if (/^body[.\s:[]/.test(s)) return s;              // e.g. body.modal-open: must stay on <body>
   if (/^html[.\s:[]/.test(s)) return scope + ' ' + s.replace(/^html\S*\s*/, '');
+  // ".js X" = animations, switched on by a class on <html> in the custom site. In a widget the class
+  // goes on the widget root itself (added by js/motion.js), so: ".scope.js X".
+  if (/^\.js\s/.test(s)) return scope + s;
   return scope + ' ' + s;
 }
 

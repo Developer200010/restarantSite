@@ -7,7 +7,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Sacramento&family=Italianno&display=swap" rel="stylesheet">
+<!-- Scroll animations for the Home, Gift Cards and footer blocks (section reveals, parallax, progress bar) -->
+<script src="https://restarantsite.vercel.app/js/motion.js" defer></script>
 <script>
   // Current voucher server. Change to https://vouchers.sospiri.sg once that domain is connected in Vercel.
   window.SOSPIRI_API_BASE = 'https://restarantsite.vercel.app';
+
+  // Footer newsletter form (footer-block.html): validation and thank-you message, like the custom site.
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.id !== 'newsletterForm') return;
+    e.preventDefault();
+    var note = document.getElementById('formNote');
+    if (note && !note.getAttribute('data-original')) note.setAttribute('data-original', note.textContent);
+    var valid = true;
+    Array.prototype.forEach.call(form.querySelectorAll('input'), function (i) {
+      var ok = i.type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim()) : i.value.trim().length > 0;
+      i.classList.toggle('invalid', !ok);
+      if (!ok) valid = false;
+    });
+    if (!note) return;
+    if (valid) {
+      note.textContent = 'Thank you for subscribing!';
+      form.reset();
+      setTimeout(function () { note.textContent = note.getAttribute('data-original'); }, 5000);
+    } else {
+      note.textContent = 'Please enter your first name and a valid email address.';
+    }
+  }, true);
 </script>
