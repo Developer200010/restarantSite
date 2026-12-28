@@ -85,11 +85,11 @@
   // Show (or clear) the error line under a field.
   function setError(k, msg) {
     var f = fields[k], el = f.nextElementSibling;
-    var has = el && el.classList.contains('field-error');
+    var has = el && el.classList.contains('sg-field-error');
     f.classList.toggle('invalid', !!msg);
     f.setAttribute('aria-invalid', msg ? 'true' : 'false');
     if (msg) {
-      if (!has) { el = document.createElement('p'); el.className = 'field-error'; el.id = k + 'Err'; f.after(el); }
+      if (!has) { el = document.createElement('p'); el.className = 'sg-field-error'; el.id = k + 'Err'; f.after(el); }
       el.textContent = msg;
       f.setAttribute('aria-describedby', k + 'Err');
     } else if (has) { el.remove(); f.removeAttribute('aria-describedby'); }
