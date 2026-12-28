@@ -68,9 +68,47 @@
   }
 
   /* ---------- Details step ---------- */
+  var labels = { rName: "the recipient's name", rEmail: "the recipient's email address",
+                 sName: 'your name', sEmail: 'your email address' };
+  var required = ['rName', 'rEmail', 'sName', 'sEmail'];
+  // Error text for one field, or '' when it is filled in correctly.
+  function fieldError(k) {
+    var v = fields[k].value.trim();
+    if (!v) return 'Please enter ' + labels[k] + '.';
+    if (fields[k].type === 'email' && !emailRe.test(v)) return 'Please enter a valid email address.';
+    return '';
+  }
+  // Show (or clear) the error line under a field.
+  function setError(k, msg) {
+    var f = fields[k], el = f.nextElementSibling;
+    var has = el && el.classList.contains('field-error');
+    f.classList.toggle('invalid', !!msg);
+    f.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (msg) {
+      if (!has) { el = document.createElement('p'); el.className = 'field-error'; el.id = k + 'Err'; f.after(el); }
+      el.textContent = msg;
+      f.setAttribute('aria-describedby', k + 'Err');
+    } else if (has) { el.remove(); f.removeAttribute('aria-describedby'); }
+  }
   function isValid() {
-    return fields.rName.value.trim() && emailRe.test(fields.rEmail.value.trim()) &&
-           fields.sName.value.trim() && emailRe.test(fields.sEmail.value.trim());
+    return required.every(function (k) { return !fieldError(k); });
+  }
+  // On "Continue to payment": flag every missing/invalid field and take the user to the first one.
+  function validateAll() {
+    var first = null;
+    required.forEach(function (k) {
+      var msg = fieldError(k);
+      setError(k, msg);
+      if (msg && !first) first = fields[k];
+    });
+    if (first) {
+      payNote.textContent = 'Please fill in the highlighted fields above to continue.';
+      payNote.classList.add('is-error');
+      payNote.style.visibility = 'visible';
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      first.focus({ preventScroll: true });
+    }
+    return !first;
   }
   function refresh() {
     $('pvAmount').textContent = 'SGD ' + state.amount;
@@ -78,9 +116,13 @@
     $('sumTotal').textContent = money(state.amount);
     if (validityByAmount[state.amount]) $('sumValidity').textContent = durationText(validityByAmount[state.amount]);
     $('pvFor').textContent = 'For ' + (fields.rName.value.trim() || 'Recipient');
-    var ok = !!isValid();
-    payBtn.disabled = !ok;
+    // The button always stays clickable; validation runs when it is clicked.
+    var ok = isValid();
     payNote.style.visibility = ok ? 'hidden' : 'visible';
+    if (ok) {
+      payNote.classList.remove('is-error');
+      payNote.textContent = 'Please fill in all required fields above.';
+    }
   }
 
   $('amounts').addEventListener('click', function (e) {
@@ -94,13 +136,15 @@
     refresh();
   });
   Object.keys(fields).forEach(function (k) {
-    fields[k].addEventListener('input', function () { fields[k].classList.remove('invalid'); refresh(); });
+    var isReq = required.indexOf(k) >= 0;
+    fields[k].addEventListener('input', function () {
+      // Once a field shows an error, update it live as the user types.
+      if (isReq && fields[k].classList.contains('invalid')) setError(k, fieldError(k));
+      refresh();
+    });
     fields[k].addEventListener('blur', function () {
-      var f = fields[k];
-      if (f.required) {
-        var ok = f.type === 'email' ? emailRe.test(f.value.trim()) : f.value.trim().length > 0;
-        f.classList.toggle('invalid', !ok && f.value.length > 0);
-      }
+      // Leaving a partly filled field: flag a bad value (empty fields are flagged on Continue).
+      if (isReq && fields[k].value.trim()) setError(k, fieldError(k));
     });
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); });
@@ -141,7 +185,7 @@
     refresh();
     if (lastFocus) lastFocus.focus();
   }
-  payBtn.addEventListener('click', function () { if (isValid()) openModal(); });
+  payBtn.addEventListener('click', function () { if (validateAll()) openModal(); });
   modal.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
