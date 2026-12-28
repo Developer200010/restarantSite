@@ -1,0 +1,487 @@
+/* ==========================================================================
+   SOSPIRI · Squarespace 7.1 Custom CSS
+   Paste into: Website → Pages → (scroll down) Custom Code → Custom CSS   (all plans)
+   Matches the custom site: warm cream, orange accents, script headings (Italianno), Lora body text.
+   Fonts are loaded by the Header code injection (squarespace/header-injection.html).
+   ========================================================================== */
+
+:root {
+  --sos-orange: #e05a1a;
+  --sos-orange-dark: #c84a10;
+  --sos-plum: #5a0d3f;
+  --sos-cream: #fdfbf7;
+  --sos-ink: #2b1d16;
+  --sos-muted: #5a4a40;
+  --sos-line: #e6dfd5;
+}
+
+/* ---------- Base ---------- */
+body {
+  -webkit-font-smoothing: antialiased;   /* the orange top line is on #header, see Header */
+}
+/* (Rules below skip the Sospiri Code Blocks, which carry the original site's exact styles.) */
+body, p:not(.sospiri-gift *):not(.sospiri-home *), li:not(.sospiri-gift *):not(.sospiri-home *), input:not(.sospiri-gift *):not(.sospiri-home *), textarea:not(.sospiri-gift *):not(.sospiri-home *), select:not(.sospiri-gift *):not(.sospiri-home *) {
+  font-family: 'Lora', Georgia, serif !important;
+}
+::selection { background: var(--sos-orange); color: #fff; }
+
+/* Headings: Heading 1–3 in the script font, like the custom site */
+h1:not(.sospiri-gift *):not(.sospiri-home *), h2:not(.sospiri-gift *):not(.sospiri-home *), h3:not(.sospiri-gift *):not(.sospiri-home *) {
+  font-family: 'Italianno', cursive !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--sos-ink);
+  line-height: 1.05 !important;
+}
+h1:not(.sospiri-gift *):not(.sospiri-home *) { font-size: clamp(56px, 8vw, 96px) !important; }
+h2:not(.sospiri-gift *):not(.sospiri-home *) { font-size: clamp(44px, 5.5vw, 68px) !important; }
+h3:not(.sospiri-gift *):not(.sospiri-home *) { font-size: clamp(34px, 3.6vw, 44px) !important; }
+h4:not(.sospiri-gift *):not(.sospiri-home *) {
+  font-family: 'Lora', Georgia, serif !important;
+  font-size: 13px !important;
+  letter-spacing: .28em !important;
+  text-transform: uppercase !important;
+  color: var(--sos-orange) !important;
+}
+/* White headings on dark / image sections */
+.section-background-image ~ .content-wrapper h1,
+.section-background-image ~ .content-wrapper h2,
+[data-section-theme="black"] h1, [data-section-theme="black"] h2, [data-section-theme="black"] h3,
+[data-section-theme="dark"] h1, [data-section-theme="dark"] h2, [data-section-theme="dark"] h3 { color: #fff; }
+
+/* "Paragraph 3" text style = eyebrow (small orange uppercase label above a heading) */
+p.sqsrte-small {
+  font-size: 12px !important;
+  letter-spacing: .28em !important;
+  text-transform: uppercase !important;
+  color: var(--sos-orange) !important;
+}
+/* "Paragraph 1" = lead text */
+p.sqsrte-large { font-size: 19px !important; line-height: 1.6 !important; }
+
+/* ---------- Buttons ---------- */
+.sqs-block-button-element,
+.sqs-button-element--primary,
+.sqs-button-element--secondary,
+.sqs-button-element--tertiary,
+.header-actions-action--cta .btn,
+.header-menu-cta .btn {
+  font-family: 'Lora', Georgia, serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: .22em !important;
+  text-transform: uppercase !important;
+  border-radius: 0 !important;
+  padding: 16px 34px !important;
+  transition: background .25s, color .25s, border-color .25s !important;
+}
+/* Primary = solid orange */
+.sqs-button-element--primary,
+.header-actions-action--cta .btn,
+.header-menu-cta .btn {
+  background: var(--sos-orange) !important;
+  color: #fff !important;
+  border: 1px solid var(--sos-orange) !important;
+}
+.sqs-button-element--primary:hover,
+.header-actions-action--cta .btn:hover { background: var(--sos-orange-dark) !important; border-color: var(--sos-orange-dark) !important; }
+/* Secondary = white outline (for image backgrounds) */
+.sqs-button-element--secondary {
+  background: transparent !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .85) !important;
+}
+.sqs-button-element--secondary:hover { background: #fff !important; color: var(--sos-ink) !important; }
+/* Tertiary = orange outline */
+.sqs-button-element--tertiary {
+  background: transparent !important;
+  color: var(--sos-orange) !important;
+  border: 1px solid var(--sos-orange) !important;
+}
+.sqs-button-element--tertiary:hover { background: var(--sos-orange) !important; color: #fff !important; }
+
+/* ---------- Announcement bar = promo bar BELOW the navbar (like the custom site) ----------
+   Text is edited in Squarespace: Website → Pages → Announcement Bar.
+   Squarespace places it above the header; the header is turned into a column and the bar moved under the nav. */
+#header { display: flex !important; flex-direction: column !important; }
+#header .header-announcement-bar-wrapper { order: 1; }
+#header .sqs-announcement-bar-dropzone { order: 2; }
+.sqs-announcement-bar {
+  background: var(--sos-plum) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .25);
+  position: relative; min-height: 52px; display: flex; align-items: center; justify-content: center;
+}
+.sqs-announcement-bar-url { position: absolute; inset: 0; z-index: 1; }   /* whole bar clickable */
+.sqs-announcement-bar-text { padding: 0 16px !important; text-align: center; }
+.sqs-announcement-bar-text,
+.sqs-announcement-bar-text p,
+.sqs-announcement-bar-text-inner {
+  margin: 0 !important;
+  color: #fff !important;
+  font-family: 'Lora', Georgia, serif !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  letter-spacing: .02em !important;
+  line-height: 1.4 !important;
+}
+/* The link part ("View the Menu"): uppercase with a white underline */
+.sqs-announcement-bar-text a {
+  position: relative; z-index: 2;
+  margin-left: 6px;
+  color: #fff !important;
+  font-size: 15px !important;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  text-decoration: none !important;
+  border-bottom: 1px solid #fff;
+  padding-bottom: 1px;
+}
+.sqs-announcement-bar-text a:hover { opacity: .8; }
+/* The custom site has no close button */
+.sqs-announcement-bar-close { display: none !important; }
+@media (max-width: 767px) {
+  .sqs-announcement-bar { min-height: 46px; }
+  .sqs-announcement-bar-text, .sqs-announcement-bar-text p, .sqs-announcement-bar-text-inner { font-size: 14px !important; }
+  .sqs-announcement-bar-text a { font-size: 13px !important; }
+}
+
+/* ---------- Header ---------- */
+/* Solid cream header on every page, like the custom site (the template makes it transparent over
+   image sections, which puts the nav on top of photos). */
+#header,
+#header .header-announcement-bar-wrapper {
+  background-color: rgba(253, 251, 247, .97) !important;
+}
+/* Blur only on the nav row. Not on #header itself: a backdrop-filter there would trap the mobile
+   menu (position: fixed) inside the header box, so it could not open full screen. */
+#header .header-announcement-bar-wrapper { backdrop-filter: blur(8px); }
+#header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transform: none !important; filter: none !important; }
+#header { box-shadow: 0 2px 14px rgba(0, 0, 0, .06); }
+/* The 3px orange line at the top of the site belongs to the header (not the page body): Squarespace
+   measures the header, line included, and starts the page exactly below it, so there is no gap
+   under the promo bar. */
+#header { border-top: 3px solid var(--sos-orange) !important; }
+#header .header-title-text a,
+#header .header-actions .icon svg,
+#header .header-burger-btn { color: var(--sos-ink) !important; fill: var(--sos-ink) !important; }
+#header .header-actions .icon svg path { fill: var(--sos-ink) !important; }
+
+/* Layout like the custom site:
+   [ social icons ]                                   [ nav links  +  Reserve a Table ]
+   No site title in the bar (the logo lives in the hero). */
+.header-display-desktop .header-title,
+.header-display-mobile .header-title { display: none !important; }
+/* Exact nav bar size of the custom site: 80px tall with 56px side padding (68px / 24px on mobile).
+   Squarespace's own header padding (Site Styles → Header) is removed so it cannot make it taller. */
+#header .header-announcement-bar-wrapper {
+  padding-top: 0 !important; padding-bottom: 0 !important;
+  padding-left: 56px !important; padding-right: 56px !important;
+}
+#header .header-inner { padding: 0 !important; }
+.header-display-desktop { position: relative; height: 80px !important; min-height: 80px; align-items: center !important; }
+.header-display-mobile { height: 68px !important; align-items: center !important; }
+@media (max-width: 767px) {
+  #header .header-announcement-bar-wrapper { padding-left: 24px !important; padding-right: 24px !important; }
+}
+/* Mobile header like the custom site: [ social icons ]  ...  [ burger ] */
+/* (Never set "display" on .header-display-mobile or .header-burger: Squarespace hides them on desktop
+   and shows them on mobile itself.) */
+.header-display-mobile { justify-content: space-between !important; position: relative; }
+.header-display-mobile .header-title-nav-wrapper { display: none !important; }
+.header-display-mobile .header-actions {
+  display: flex !important; align-items: center; justify-content: flex-start !important;
+  flex: 1 1 auto; order: 0; margin: 0 !important; padding: 0 !important; text-align: left !important;
+}
+.header-display-mobile .header-actions-action--social {
+  display: flex !important; align-items: center; justify-content: flex-start !important;
+  gap: 18px; margin: 0 auto 0 0 !important; padding: 0 !important;
+}
+.header-display-mobile .header-burger { order: 2; }
+.header-display-mobile .header-actions-action--cta { display: none !important; }      /* button lives in the menu */
+.header-display-mobile .header-burger { margin-left: auto !important; align-items: center; }
+/* Burger: plain lines (no box), ink colour */
+.header-burger-btn,
+.header-burger-btn:focus,
+.header-burger-btn:focus-visible { border: 0 !important; outline: none !important; background: none !important; box-shadow: none !important; }
+.header-burger-btn .top-bun, .header-burger-btn .patty, .header-burger-btn .bottom-bun { background-color: var(--sos-ink) !important; }
+
+/* Mobile menu panel (opens under the header): cream, links in a list with thin lines, like the custom site */
+.header-menu { z-index: 2 !important; }
+.header-menu-bg { background-color: var(--sos-cream) !important; }
+.header-menu .header-menu-nav-list { padding: 8px 28px 24px !important; }
+.header-menu .header-menu-nav-item { margin: 0 !important; border-bottom: 1px solid var(--sos-line); text-align: left !important; }
+.header-menu .header-menu-nav-item a,
+.header-menu .header-menu-nav-folder-title {
+  display: block !important; padding: 16px 0 !important;
+  font-size: 13px !important; letter-spacing: .2em !important; color: #000 !important;
+}
+.header-menu .header-menu-nav-item a:active,
+.header-menu .header-menu-nav-item a:hover { color: var(--sos-orange) !important; }
+.header-menu .header-menu-nav-folder-content .header-menu-nav-item a { padding-left: 0 !important; }
+/* Links start at the top of the panel (Squarespace centres them vertically) */
+.header-menu .header-menu-nav,
+.header-menu .header-menu-nav-wrapper,
+.header-menu .header-menu-nav-folder,
+.header-menu .header-menu-nav-folder-content {
+  justify-content: flex-start !important; align-items: stretch !important;
+}
+.header-menu .header-menu-nav-list { padding: 12px 28px 24px !important; margin: 0 !important; }
+.header-menu .header-menu-nav-item:first-child { border-top: 1px solid var(--sos-line); }
+/* No social icons in the menu: they are already in the mobile header bar */
+.header-menu .header-menu-actions,
+.header-menu .header-menu-actions-social { display: none !important; }
+/* Reserve a Table + menu panel width. The panel must never be wider than the screen (Squarespace's
+   was, which pushed the button and the divider lines past the right edge). */
+/* 100% (not 100vw): 100vw counts the scrollbar too, which made the panel wider than the screen. */
+.header-menu {
+  left: 0 !important; right: 0 !important;
+  width: 100% !important; max-width: 100% !important;
+  box-sizing: border-box !important; overflow-x: hidden !important;
+}
+.header-menu .header-menu-nav,
+.header-menu .header-menu-nav-wrapper,
+.header-menu .header-menu-nav-folder { max-width: 100% !important; box-sizing: border-box !important; }
+/* Button row: full width of the panel, button centred inside it with 28px each side (same as the
+   link list), lifted well above the bottom edge so phone browser bars never cover it. */
+.header-menu .header-menu-cta {
+  position: static !important; transform: none !important;
+  display: flex !important; justify-content: center !important; align-items: center !important;
+  width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+  padding: 0 28px !important;
+  margin: 24px 0 calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  flex: 0 0 auto !important;
+}
+.header-menu .header-menu-cta .btn,
+.header-menu .header-menu-cta a {
+  display: block !important; width: 100% !important; max-width: 420px !important;
+  box-sizing: border-box !important; margin: 0 auto !important;
+  text-align: center !important; padding: 17px 20px !important;
+  font-size: 12px !important; letter-spacing: .22em !important; line-height: 1.2 !important;
+}
+.header-display-desktop .header-title-nav-wrapper { flex: 1 1 auto !important; justify-content: flex-end !important; }
+.header-display-desktop .header-nav { flex: 0 0 auto !important; }
+.header-display-desktop .header-nav-list { display: flex; align-items: center; gap: 32px; }
+.header-display-desktop .header-nav-item { margin: 0 !important; padding: 0 !important; }
+/* Social icons pinned to the far left, orange */
+.header-display-desktop .header-actions-action--social {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  display: flex !important; gap: 20px; margin: 0 !important;
+}
+.header-actions-action--social .icon { width: 18px !important; height: 18px !important; margin: 0 !important; }
+.header-actions-action--social .icon svg,
+.header-actions-action--social .icon svg use,
+.header-actions-action--social .icon svg path { fill: var(--sos-orange) !important; color: var(--sos-orange) !important; width: 18px; height: 18px; }
+.header-actions-action--social .icon:hover { opacity: .7; }
+/* Space between the nav links and the button, compact button like the custom site */
+.header-display-desktop .header-actions { margin-left: 32px !important; padding-left: 0 !important; }
+.header-actions-action--cta .btn,
+.header-menu-cta .btn { padding: 11px 24px !important; font-size: 11px !important; }
+/* Gift icon before "Gift Cards", like the custom site */
+.header-nav-item a[href*="gift-cards"] { display: inline-flex !important; align-items: center; gap: 6px; }
+.header-nav-item a[href*="gift-cards"]::before {
+  content: ''; width: 13px; height: 13px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4'/%3E%3Cpath d='M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4'/%3E%3Cpath d='M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.header-nav-item > a,
+.header-nav-folder-title,
+.header-menu-nav-item a {
+  font-family: 'Lora', Georgia, serif !important;
+  font-size: 12px !important;
+  letter-spacing: .2em !important;
+  text-transform: uppercase !important;
+  color: #000 !important;
+  padding: 4px 0 !important;
+  transition: color .25s;
+}
+#header .header-nav-item > a:hover,
+.header-nav-item > a:hover { color: var(--sos-orange) !important; }
+.header-nav-item > a { position: relative; }
+.header-nav-item > a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px;
+  background: var(--sos-orange); transform: scaleX(0); transform-origin: left center; transition: transform .35s ease;
+}
+.header-nav-item > a:hover::after,
+.header-nav-item--active > a::after { transform: scaleX(1); }
+.header-nav-item--active > a { color: var(--sos-orange) !important; background-image: none !important; }
+
+/* ---------- Staff portal button (testing/demo) ----------
+   A nav DROPDOWN (folder) holding two Links: Staff Redeem and Admin Panel.
+   Recognised by its Staff Redeem link, so no slug is needed. Shown as a small plum outline button with a lock icon, with a cream dropdown. */
+.header-nav-item--folder:has(a[href*="staff/redeem"]) .header-nav-folder-title {
+  display: inline-flex !important; align-items: center; gap: 7px;
+  padding: 8px 14px !important;
+  border: 1px solid var(--sos-plum) !important;
+  color: var(--sos-plum) !important;
+  font-size: 11px !important;
+  transition: background .25s, color .25s;
+}
+.header-nav-item--folder:has(a[href*="staff/redeem"]) .header-nav-folder-title::before {
+  content: ''; width: 12px; height: 12px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='1'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='1'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.header-nav-item--folder:has(a[href*="staff/redeem"]) .header-nav-folder-title:hover,
+.header-nav-item--folder:has(a[href*="staff/redeem"]):hover .header-nav-folder-title {
+  background: var(--sos-plum) !important; color: #fff !important;
+}
+.header-nav-item--folder:has(a[href*="staff/redeem"]) .header-nav-folder-title::after { display: none !important; }
+/* No Squarespace box/outline around the button */
+.header-nav-item--folder:has(a[href*="staff/redeem"]),
+.header-nav-item--folder:has(a[href*="staff/redeem"]) .header-nav-folder-title {
+  outline: none !important; box-shadow: none !important; background-image: none !important;
+}
+.header-nav-item--folder:has(a[href*="staff/redeem"]) { border: 0 !important; padding: 0 !important; }
+.header-nav-item--folder:has(a[href*="staff/redeem"]) .header-nav-folder-title:focus-visible {
+  outline: 2px solid var(--sos-orange) !important; outline-offset: 2px;
+}
+/* Dropdowns open ABOVE the promo bar: the nav row is stacked over the bar */
+#header .header-announcement-bar-wrapper { position: relative; z-index: 3; }
+#header .sqs-announcement-bar-dropzone { position: relative; z-index: 1; }
+/* Dropdown panel (all nav folders): centred under its button, opens with a smooth fade + slide.
+   Hidden/shown here (not by Squarespace) so the animation also plays when it closes. */
+.header-nav-item--folder { position: relative !important; }
+.header-nav-folder-item > a { text-align: center !important; }
+.header-nav-folder-content {
+  display: block !important;
+  left: 50% !important; right: auto !important;
+  z-index: 10 !important;
+  text-align: center;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate(-50%, 10px) !important;
+  transition: opacity .3s ease, transform .35s cubic-bezier(.2, .65, .2, 1), visibility 0s linear .35s !important;
+}
+.header-nav-item--folder:hover .header-nav-folder-content,
+.header-nav-item--folder:focus-within .header-nav-folder-content {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate(-50%, 0) !important;
+  transition: opacity .3s ease, transform .35s cubic-bezier(.2, .65, .2, 1), visibility 0s !important;
+}
+/* Invisible bridge so the panel stays open while the mouse moves from the button down to it */
+.header-nav-folder-content::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px;
+}
+/* Items slide in one after another */
+.header-nav-folder-item {
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .25s ease, transform .3s ease;
+}
+.header-nav-item--folder:hover .header-nav-folder-item,
+.header-nav-item--folder:focus-within .header-nav-folder-item { opacity: 1; transform: none; }
+.header-nav-item--folder:hover .header-nav-folder-item:nth-child(1) { transition-delay: .08s; }
+.header-nav-item--folder:hover .header-nav-folder-item:nth-child(2) { transition-delay: .16s; }
+.header-nav-item--folder:hover .header-nav-folder-item:nth-child(3) { transition-delay: .24s; }
+.header-nav-folder-content {
+  background: var(--sos-cream) !important;
+  border: 1px solid var(--sos-line) !important;
+  border-top: 2px solid var(--sos-orange) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .12) !important;
+  padding: 8px 0 !important;
+  min-width: 210px;
+}
+.header-nav-folder-item > a {
+  display: block !important;
+  padding: 11px 20px !important;
+  font-family: 'Lora', Georgia, serif !important;
+  font-size: 11px !important;
+  letter-spacing: .18em !important;
+  text-transform: uppercase !important;
+  color: var(--sos-ink) !important;
+  background-image: none !important;
+  transition: background .2s, color .2s;
+}
+.header-nav-folder-item > a:hover { background: #f3ece3 !important; color: var(--sos-orange) !important; }
+
+/* ---------- Home hero: full width, edge to edge ----------
+   Put the hero photo as the SECTION BACKGROUND (not an image block), then this makes the first
+   section fill the screen below the header with a dark overlay, content centred, like the custom site. */
+.homepage .page-section:first-child:not(:has(.sospiri-gift, .sospiri-home)) {
+  min-height: calc(100vh - 132px) !important; /* screen minus navbar (80) and promo bar (52) */
+  display: flex !important; align-items: center !important;
+}
+.homepage .page-section:first-child:not(:has(.sospiri-gift, .sospiri-home)) .section-background { left: 0 !important; right: 0 !important; width: 100% !important; }
+.homepage .page-section:first-child:not(:has(.sospiri-gift, .sospiri-home)) .section-background-overlay {
+  background: linear-gradient(180deg, rgba(40, 18, 40, .35) 0%, rgba(30, 14, 30, .45) 55%, rgba(20, 10, 20, .6) 100%) !important;
+  opacity: 1 !important;
+}
+.homepage .page-section:first-child:not(:has(.sospiri-gift, .sospiri-home)) .content-wrapper { text-align: center; }
+.homepage .page-section:first-child:not(:has(.sospiri-gift, .sospiri-home)) p { color: #fff; }
+
+/* ---------- Images ---------- */
+.sqs-block-image .image-block-wrapper img,
+.list-item-media-inner img,
+.gallery-grid-item img { transition: transform .6s ease; }
+.sqs-block-image:hover .image-block-wrapper img,
+.list-item:hover .list-item-media-inner img,
+.gallery-grid-item:hover img { transform: scale(1.04); }
+
+/* ---------- Menus / venues list sections (Auto layout "Cards") ---------- */
+.user-items-list .list-item-content__title {
+  font-family: 'Italianno', cursive !important;
+  font-size: 40px !important;
+  letter-spacing: 0 !important;
+}
+.user-items-list .list-item-content__button {
+  border-radius: 0 !important;
+  font-size: 11px !important;
+  letter-spacing: .22em !important;
+  text-transform: uppercase !important;
+}
+
+/* ---------- Forms (newsletter, reservations enquiry) ---------- */
+.form-wrapper .field-element,
+.newsletter-form-field-element {
+  border-radius: 0 !important;
+  border: 1px solid var(--sos-line) !important;
+  background: #fff !important;
+}
+.form-wrapper .field-element:focus,
+.newsletter-form-field-element:focus { border-color: var(--sos-orange) !important; outline: none; }
+
+/* ---------- Sospiri Code Blocks (Gift Cards page, Home page) ---------- */
+/* Let the Code Block that holds the widget use the full width, without Squarespace padding.
+   The top padding is kept: Squarespace uses it to start the content below the fixed header. */
+.page-section:has(.sospiri-gift, .sospiri-home) { padding-bottom: 0 !important; min-height: 0 !important; }
+.page-section:has(.sospiri-gift, .sospiri-home) .section-background { background: #fdfbf7 !important; }
+.page-section:has(.sospiri-gift, .sospiri-home) .content-wrapper { padding: 0 !important; max-width: none !important; }
+.page-section:has(.sospiri-gift, .sospiri-home) .content,
+.page-section:has(.sospiri-gift, .sospiri-home) .fluid-engine { max-width: none !important; }
+.sqs-block-code:has(.sospiri-gift, .sospiri-home),
+.fe-block:has(.sospiri-gift, .sospiri-home) .sqs-block { padding: 0 !important; }
+/* Mobile: Squarespace offsets the page for the nav row only, so the promo bar (moved under the nav)
+   covered the top of the Gift Cards hero (eyebrow + title). Push the hero text below the bar. */
+@media (max-width: 767px) {
+  body:has(.sqs-announcement-bar) .sospiri-gift .gift-hero-inner { padding-top: 128px !important; }
+}
+/* Home page block: edge to edge on every screen size, however the block was sized or placed in the
+   editor. The section's layout grid is switched off, so the block is a normal full-width element
+   and its height follows the content. The responsive layout comes from home-widget.css. */
+.page-section:has(.sospiri-home) .content,
+.page-section:has(.sospiri-home) .fluid-engine { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+.page-section:has(.sospiri-home) .fluid-engine { display: block !important; }
+.page-section:has(.sospiri-home) .fe-block {
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  grid-area: auto !important;
+}
+.page-section:has(.sospiri-home) .fe-block > .sqs-block,
+.page-section:has(.sospiri-home) .sqs-block-content,
+.page-section:has(.sospiri-home) .sqs-block-code .sqs-block-content > div { height: auto !important; width: 100% !important; }
+.sospiri-home { width: 100% !important; max-width: none !important; margin: 0 !important; overflow-x: clip; }
+/* "Menus" nav link (/#menus) and "View Menus" buttons: land with the "Our Menus" heading visible
+   below the navbar + promo bar (80 + 52 px), like the custom site */
+html { scroll-behavior: smooth; }
+.sospiri-home #menus { scroll-margin-top: 150px; }
+@media (max-width: 767px) { .sospiri-home #menus { scroll-margin-top: 130px; } }
+/* Site footer block (footer-block.html): no Squarespace padding around it */
+#footer-sections .page-section:has(.sospiri-footer) { padding: 0 !important; min-height: 0 !important; }
+#footer-sections .page-section:has(.sospiri-footer) .section-background { background: transparent !important; }
+/* The old "Made with ❤️" footer injection bar is no longer used: the footer block has the credit */
+.dh-credit-bar { display: none !important; }
