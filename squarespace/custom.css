@@ -1,6 +1,8 @@
 /* ==========================================================================
    SOSPIRI · Squarespace 7.1 Custom CSS
-   Paste into: Website → Pages → (scroll down) Custom Code → Custom CSS   (all plans)
+   NOT pasted into Squarespace any more: Vercel serves this file as /css/squarespace-site.css and the
+   Header code injection loads it. Edit here, then git push. Leave Squarespace's Custom CSS box EMPTY
+   (Squarespace runs that box through LESS, which silently dropped the whole stylesheet).
    Matches the custom site: warm cream, orange accents, script headings (Italianno), Lora body text.
    Fonts are loaded by the Header code injection (squarespace/header-injection.html).
    ========================================================================== */
@@ -248,8 +250,10 @@ p.sqsrte-large { font-size: 19px !important; line-height: 1.6 !important; }
   position: static !important; transform: none !important;
   display: flex !important; justify-content: center !important; align-items: center !important;
   width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
-  padding: 0 28px !important;
-  margin: 24px 0 calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  /* No calc() with env() here: Squarespace compiles this CSS with LESS, which fails on that and
+     then drops the WHOLE stylesheet. The safe-area space is added as padding instead. */
+  padding: 0 28px env(safe-area-inset-bottom, 0px) !important;
+  margin: 24px 0 88px !important;
   flex: 0 0 auto !important;
 }
 .header-menu .header-menu-cta .btn,

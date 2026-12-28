@@ -25,3 +25,8 @@ const widgets = require('./build-widget-css');
 fs.writeFileSync(path.join(out, 'css', 'gift-widget.css'), widgets.build());
 fs.writeFileSync(path.join(out, 'css', 'home-widget.css'), widgets.buildHome());
 console.log('[build] wrote css/gift-widget.css and css/home-widget.css');
+
+// Squarespace site stylesheet, loaded by the Header code injection as plain CSS. Squarespace's own
+// Custom CSS box runs everything through LESS, which silently dropped the whole stylesheet.
+fs.copyFileSync(path.join(root, 'squarespace', 'custom.css'), path.join(out, 'css', 'squarespace-site.css'));
+console.log('[build] wrote css/squarespace-site.css');

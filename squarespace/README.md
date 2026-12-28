@@ -13,7 +13,7 @@ Files in this folder:
 
 | File | Where it goes in Squarespace |
 |---|---|
-| `custom.css` | Website → Pages → Custom Code → **Custom CSS** |
+| `custom.css` | **Not pasted.** Vercel serves it as `/css/squarespace-site.css`; the Header injection loads it. Keep Custom CSS empty. |
 | `header-injection.html` | Settings → Developer tools → Code Injection → **Header** |
 | `footer-block.html` | A **Code Block** in the site **footer** (Edit → bottom of page → Edit Footer) |
 | `gift-card-block.html` | A **Code Block** on the Gift Cards page |
@@ -46,7 +46,7 @@ Squarespace → **Website → Site Styles**:
 3. **Buttons**: square corners (radius 0).
 
 ## Step 3: Code (10 min)
-1. **Custom CSS**: paste all of `custom.css`.
+1. **Custom CSS**: leave it **empty**. The site styles load from Vercel through the header injection (Squarespace's Custom CSS box runs code through LESS, which dropped the whole stylesheet).
 2. **Header code injection**: paste `header-injection.html`. Edit the line `window.SOSPIRI_API_BASE = '...'` to your voucher server address.
 3. **Footer code injection**: leave it **empty**. The footer, including "Made with ❤️ by Digital Heroes", is now `footer-block.html` (see Step 4, item 5).
 4. Save.
