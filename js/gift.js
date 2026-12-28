@@ -11,6 +11,10 @@
   var state = { amount: 100, voucher: null, token: null };
 
   var form = $('giftForm'), payBtn = $('payBtn'), payNote = $('payNote');
+  // The button is always clickable (validation runs on click). Older pasted Code Blocks still have
+  // "disabled" in their HTML, so remove it here.
+  payBtn.disabled = false;
+  payBtn.removeAttribute('disabled');
   var fields = { rName: $('rName'), rEmail: $('rEmail'), sName: $('sName'), sEmail: $('sEmail'), sMsg: $('sMsg') };
   var modal = $('checkoutModal');
   var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
