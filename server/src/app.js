@@ -19,6 +19,8 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'same-origin');
   next();
 });
+// Redemptions may carry a bill photo (shrunk in the browser, max 2 MB after decoding). Everything else stays small.
+app.use('/api/staff/redeem', express.json({ limit: '3mb' }));
 app.use(express.json({ limit: '16kb' }));
 
 // CORS for the public purchase endpoints only. Staff and admin APIs stay same-origin.
@@ -60,6 +62,7 @@ Object.entries(PAGES).forEach(([route, file]) => {
 // Error handler
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'The upload is too large. Please take the photo again.' });
   const status = err.status && err.status >= 400 ? err.status : 500;
   if (status >= 500) console.error(err);
   const body = { error: status >= 500 ? 'Something went wrong. Please try again.' : err.message };

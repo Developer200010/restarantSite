@@ -2,7 +2,7 @@
 const express = require('express');
 const { ah, HttpError } = require('../http');
 const { col } = require('../db');
-const { verifyPassword, createSession, sessionCookie, endSession, requireStaff, rateLimit, SESSION_SECONDS } = require('../security');
+const { verifyPassword, createSession, sessionCookie, endSession, requireStaff, requirePermission, userInfo, rateLimit, SESSION_SECONDS } = require('../security');
 const v = require('../vouchers');
 
 const config = require('../config');
@@ -40,7 +40,7 @@ router.post('/login', rateLimit({
     throw new HttpError(401, 'Invalid username or password.');
   }
   res.setHeader('Set-Cookie', sessionCookie(await createSession(user.id), SESSION_SECONDS));
-  res.json({ username: user.username, role: user.role });
+  res.json({ ...userInfo(user), rules: await v.getRedemptionRules() });
 }));
 
 router.post('/logout', ah(async (req, res) => {
@@ -49,15 +49,19 @@ router.post('/logout', ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
-router.get('/me', requireStaff, (req, res) => {
-  res.json({ username: req.user.username, role: req.user.role });
-});
+// Who is signed in, what they may do, and the redemption rules (e.g. bill photo required).
+router.get('/me', requireStaff, ah(async (req, res) => {
+  res.json({ ...userInfo(req.user), rules: await v.getRedemptionRules() });
+}));
 
-router.get('/overview', requireStaff, ah(async (req, res) => {
+// Only roles that redeem (operations, admin) can use the staff portal below.
+const canRedeem = requirePermission('redeem');
+
+router.get('/overview', canRedeem, ah(async (req, res) => {
   res.json(await v.staffOverview(req.user));
 }));
 
-router.get('/redemptions', requireStaff, ah(async (req, res) => {
+router.get('/redemptions', canRedeem, ah(async (req, res) => {
   res.json({
     redemptions: await v.recentRedemptions({
       limit: 100,
@@ -67,7 +71,7 @@ router.get('/redemptions', requireStaff, ah(async (req, res) => {
   });
 }));
 
-router.post('/lookup', requireStaff, rateLimit({
+router.post('/lookup', canRedeem, rateLimit({
   windowMs: 60 * 1000, max: 60, keyFn: (r) => 'staff-lookup:' + r.user.username
 }), ah(async (req, res) => {
   const b = req.body || {};
@@ -75,22 +79,23 @@ router.post('/lookup', requireStaff, rateLimit({
 }));
 
 // Customer link for a voucher (by code), so staff can resend it. reissue=true creates a new link.
-router.post('/voucher-link', requireStaff, rateLimit({
+router.post('/voucher-link', canRedeem, rateLimit({
   windowMs: 60 * 1000, max: 30, keyFn: (r) => 'staff-link:' + r.user.username
 }), ah(async (req, res) => {
   const b = req.body || {};
   const code = typeof b.code === 'string' ? b.code.trim() : '';
   if (!code) throw new HttpError(400, 'Voucher code is required.');
-  res.json(await v.voucherLink({ code }, { actor: req.user.username, reissue: b.reissue === true }));
+  res.json(await v.voucherLink({ code }, { actor: req.user, reissue: b.reissue === true }));
 }));
 
-router.post('/redeem', requireStaff, rateLimit({
+router.post('/redeem', canRedeem, rateLimit({
   windowMs: 60 * 1000, max: 120, keyFn: (r) => 'staff-redeem:' + r.user.username
 }), ah(async (req, res) => {
   const b = req.body || {};
   const result = await v.redeem({
     token: b.token, code: b.code, amount: b.amount,
-    idempotencyKey: b.idempotencyKey, staff: req.user
+    idempotencyKey: b.idempotencyKey, staff: req.user,
+    billNumber: b.billNumber, billPhoto: b.billPhoto, billAmount: b.billAmount, remarks: b.remarks
   });
   const view = await v.getStaffView({ id: result.voucherId });
   res.json({ redeemedCents: result.redeemedCents, replayed: result.replayed, ...view });

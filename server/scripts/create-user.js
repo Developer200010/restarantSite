@@ -1,15 +1,18 @@
 'use strict';
 // Usage (PowerShell):
-//   $env:STAFF_PASSWORD="a-long-password"; npm run create-user -- <username> <staff|admin>
+//   $env:STAFF_PASSWORD="a-long-password"; npm run create-user -- <username> <operations|marketing|finance|admin>
+// After the first admin exists, manage accounts from the admin dashboard (Users).
 // The password is read from the environment so it does not appear in command arguments.
 const { connect, close, col, nextId } = require('../src/db');
 const { hashPassword } = require('../src/security');
+const { ROLES, normalizeRole } = require('../src/roles');
 
-const [rawName, role] = process.argv.slice(2);
+const [rawName, rawRole] = process.argv.slice(2);
+const role = normalizeRole(rawRole);
 const password = process.env.STAFF_PASSWORD || '';
 
-if (!rawName || !['staff', 'admin'].includes(role)) {
-  console.error('Usage: npm run create-user -- <username> <staff|admin>  (set STAFF_PASSWORD first)');
+if (!rawName || !ROLES.includes(role)) {
+  console.error(`Usage: npm run create-user -- <username> <${ROLES.join('|')}>  (set STAFF_PASSWORD first)`);
   process.exit(1);
 }
 if (password.length < 10) {

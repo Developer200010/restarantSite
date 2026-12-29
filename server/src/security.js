@@ -2,16 +2,23 @@
 const crypto = require('crypto');
 const { col } = require('./db');
 const config = require('./config');
+const { normalizeRole, permissionsFor, can, LABELS: ROLE_LABELS } = require('./roles');
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const SESSION_SECONDS = SESSION_MS / 1000;
 
-// Display code, e.g. SOSP-7KQ2-M9XD (not secret; used by staff to look up a voucher).
-function newCode() {
+// Voucher code / serial no., e.g. BDAY-2026-7KQ2M9 (prefix of the voucher type, year of issue, 6 random characters).
+// Not secret, but random so codes cannot be guessed. Older vouchers keep their SOSP-XXXX-XXXX codes.
+function newCode(prefix = 'GIFT', year = new Date(Date.now() + 8 * 3600000).getUTCFullYear()) {
   let s = '';
-  for (let i = 0; i < 8; i++) s += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
-  return `SOSP-${s.slice(0, 4)}-${s.slice(4)}`;
+  for (let i = 0; i < 6; i++) s += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
+  return `${prefix}-${year}-${s}`;
+}
+
+// Staff ID shown in records, e.g. STF-104 (from the account's number).
+function staffCode(id) {
+  return 'STF-' + String(id).padStart(3, '0');
 }
 
 // Secret token (192 bits). Only its SHA-256 hash is stored. It lives in the QR code and voucher link.
@@ -93,8 +100,19 @@ async function currentUser(req) {
   if (!token) return null;
   const session = await col('sessions').findOne({ _id: sha256(token), expires_at: { $gt: new Date() } });
   if (!session) return null;
-  const user = await col('staff_users').findOne({ id: session.user_id, active: true }, { projection: { _id: 0, id: 1, username: 1, role: 1 } });
-  return user || null;
+  const user = await col('staff_users').findOne({ id: session.user_id, active: true }, { projection: { _id: 0, id: 1, username: 1, full_name: 1, role: 1 } });
+  if (!user) return null;
+  user.role = normalizeRole(user.role);
+  return user;
+}
+
+// Public description of a signed-in user, with what they may do (used by both dashboards).
+function userInfo(user) {
+  const role = normalizeRole(user.role);
+  return {
+    username: user.username, fullName: user.full_name || '', staffCode: user.id ? staffCode(user.id) : '',
+    role, roleLabel: ROLE_LABELS[role] || role, permissions: permissionsFor(role)
+  };
 }
 
 function requireStaff(req, res, next) {
@@ -105,13 +123,20 @@ function requireStaff(req, res, next) {
   }).catch(next);
 }
 
-function requireAdmin(req, res, next) {
-  requireStaff(req, res, (err) => {
-    if (err) return next(err);
-    if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin access required.' });
-    next();
-  });
+// Signed in AND the role has this permission (any of them, when several are given).
+function requirePermission(...perms) {
+  return (req, res, next) => {
+    requireStaff(req, res, (err) => {
+      if (err) return next(err);
+      if (!perms.some((p) => can(req.user, p))) {
+        return res.status(403).json({ error: 'Your account does not have permission for this action.' });
+      }
+      next();
+    });
+  };
 }
+
+const requireAdmin = requirePermission('users.manage');
 
 // Simple in-memory limiter. Fine for one server process; use a shared store when scaling out.
 function rateLimit({ windowMs, max, keyFn }) {
@@ -130,7 +155,7 @@ function rateLimit({ windowMs, max, keyFn }) {
 }
 
 module.exports = {
-  newCode, newToken, sha256, sealToken, openToken, hashPassword, verifyPassword,
-  createSession, sessionCookie, endSession, currentUser,
-  requireStaff, requireAdmin, rateLimit, SESSION_SECONDS
+  newCode, staffCode, newToken, sha256, sealToken, openToken, hashPassword, verifyPassword,
+  createSession, sessionCookie, endSession, currentUser, userInfo,
+  requireStaff, requirePermission, requireAdmin, rateLimit, SESSION_SECONDS
 };

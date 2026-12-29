@@ -37,7 +37,7 @@
       <div class="auth-head">
         <span class="auth-mark">Sospiri</span>
         <h1>Admin sign-in</h1>
-        <p>Manage gift vouchers, balances and settings.</p>
+        <p>For admin, finance and marketing accounts.</p>
       </div>
       <p id="devNote" class="auth-dev" hidden>Test account filled in &middot; development only</p>
       <form id="loginForm" data-role="admin" novalidate>
@@ -59,7 +59,7 @@
         <p id="loginErr" class="auth-error" role="alert"></p>
         <button type="submit" class="auth-submit">Sign in</button>
       </form>
-      <p class="auth-foot">Admin access only. Accounts are created by a Sospiri administrator.</p>
+      <p class="auth-foot">Restaurant floor staff sign in at the staff portal. Accounts are created by a Sospiri administrator.</p>
     </div>
   </section>
 
@@ -68,23 +68,31 @@
     <aside class="side">
       <div class="side-brand"><span class="mark">Sospiri</span><small>Admin</small></div>
       <nav class="side-nav" aria-label="Admin">
-        <a href="#overview" data-view="overview">
+        <a href="#overview" data-view="overview" data-perm="vouchers.view" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
-        <a href="#vouchers" data-view="vouchers">
+        <a href="#vouchers" data-view="vouchers" data-perm="vouchers.view" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></svg>Vouchers</a>
-        <a href="#redemptions" data-view="redemptions">
+        <a href="#redemptions" data-view="redemptions" data-perm="redemptions.view" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Redemptions</a>
-        <a href="#complimentary" data-view="complimentary">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1.5-4-6-4-5 0M12 8c1.5-4 6-4 5 0"/></svg>Complimentary</a>
-        <a href="#settings" data-view="settings">
+        <a href="#promo" data-view="promo" data-perm="promo.issue" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1.5-4-6-4-5 0M12 8c1.5-4 6-4 5 0"/></svg>Promo vouchers</a>
+        <a href="#complimentary" data-view="complimentary" data-perm="complimentary.issue" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Complimentary</a>
+        <a href="#reports" data-view="reports" data-perm="reports.export" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+        <a href="#users" data-view="users" data-perm="users.manage" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 13.8c1.8.9 3 2.8 3 5.2"/></svg>Users</a>
+        <a href="#settings" data-view="settings" data-perm="settings.manage" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
-        <a href="#audit" data-view="audit">
+        <a href="#audit" data-view="audit" data-perm="audit.view" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Audit log</a>
       </nav>
       <div class="side-user">
-        <div class="avatar" id="avatar">A</div>
-        <div><b id="whoName"></b><span id="whoRole"></span></div>
-        <button type="button" id="logoutBtn" class="side-logout">Sign out</button>
+        <button type="button" class="avatar" id="avatar" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu" aria-label="Account menu">A</button>
+        <div class="user-menu" id="userMenu">
+          <div class="user-info"><b id="whoName"></b><small id="whoUser"></small><span id="whoRole"></span></div>
+          <button type="button" id="logoutBtn" class="side-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Sign out</button>
+        </div>
       </div>
     </aside>
 
@@ -94,7 +102,7 @@
           <p class="dash-eyebrow" id="viewEyebrow"></p>
           <h1 id="viewTitle"></h1>
         </div>
-        <button type="button" id="refreshBtn" class="ghost">Refresh</button>
+        <button type="button" id="refreshBtn" class="ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Refresh</button>
       </header>
       <p id="adminMsg" class="ok" role="status"></p>
 
@@ -116,27 +124,48 @@
             <ul class="activity" id="activityList"></ul>
           </div>
         </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Free promo and complimentary vouchers by issuer</h2>
+              <p class="hint">Who issued vouchers without payment, of which type, and for how much in total.</p>
+            </div>
+            <a href="#vouchers" id="compIssuersLink">View vouchers issued by staff</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Issued by</th><th>Role</th><th>Type</th><th class="num">Vouchers</th><th class="num">Total value</th><th>Last issued</th></tr></thead>
+              <tbody id="issuerRows"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Vouchers -->
       <section class="view" id="view-vouchers" hidden>
         <div class="card">
           <div class="toolbar">
-            <input id="vSearch" type="search" placeholder="Search code, name or email" aria-label="Search vouchers">
+            <input id="vSearch" type="search" placeholder="Search code, name, email or issued by" aria-label="Search vouchers">
+            <select id="filterSource" aria-label="Filter by type">
+              <option value="">All types</option>
+              <option value="purchase">Paid</option>
+              <option value="promo">Free Promo</option>
+              <option value="complimentary">Complimentary</option>
+            </select>
             <select id="filterStatus" aria-label="Filter by status">
               <option value="">All statuses</option>
-              <option value="active">Active</option>
-              <option value="partially_redeemed">Partially redeemed</option>
-              <option value="fully_redeemed">Fully redeemed</option>
+              <option value="active">Issued (not used yet)</option>
+              <option value="partially_redeemed">Active (partly used)</option>
+              <option value="fully_redeemed">Redeemed</option>
               <option value="pending_payment">Pending payment</option>
               <option value="expired">Expired</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="cancelled">Voided</option>
               <option value="refunded">Refunded</option>
             </select>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Code</th><th>Status</th><th>Type</th><th>Recipient</th><th class="num">Value</th><th class="num">Balance</th><th>Expires</th></tr></thead>
+              <thead><tr><th>Code</th><th>Status</th><th>Type</th><th>Issued by</th><th>Issued</th><th>Recipient</th><th class="num">Value</th><th class="num">Balance</th><th>Expires</th></tr></thead>
               <tbody id="voucherRows"></tbody>
             </table>
           </div>
@@ -148,47 +177,217 @@
       <section class="view" id="view-redemptions" hidden>
         <div class="card">
           <div class="toolbar">
-            <input id="rSearch" type="search" placeholder="Search code, recipient or staff" aria-label="Search redemptions">
+            <input id="rSearch" type="search" placeholder="Search code, recipient, receipt no., staff or remarks" aria-label="Search redemptions">
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>When</th><th>Code</th><th>Recipient</th><th class="num">Amount</th><th class="num">Balance after</th><th>Staff</th></tr></thead>
+              <thead><tr><th>When</th><th>Code</th><th>Recipient</th><th class="num">Amount</th><th class="num">Balance after</th><th>Receipt no.</th><th class="num">Bill amount</th><th>Bill photo</th><th>Redeemed by</th><th>Remarks</th></tr></thead>
               <tbody id="redemptionRows"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- Complimentary -->
+      <!-- Promo vouchers (Free Promo): issue + promo types -->
+      <section class="view" id="view-promo" hidden>
+        <div class="settings-wrap stack">
+          <nav class="subtabs" role="tablist" aria-label="Promo voucher sections">
+            <a href="#promo/issue" class="subtab" role="tab" data-tab="issue">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1.5-4-6-4-5 0M12 8c1.5-4 6-4 5 0"/></svg>Issue voucher</a>
+            <a href="#promo/types" class="subtab" role="tab" data-tab="types" data-perm="promos.manage">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Promo types<span class="subtab-count" id="tabCountTypes"></span></a>
+          </nav>
+
+          <div class="card" data-panel="issue" role="tabpanel">
+            <p class="hint">No payment is taken. Choose a promo type: its face value, minimum spend and validity are filled in for you.</p>
+            <p id="noTypes" class="hint" hidden>There are no promo types yet. <a href="#promo/types" data-perm="promos.manage">Create one in Promo types</a> first.</p>
+            <form id="compForm" novalidate>
+              <label>Promo type <span class="req">required</span>
+                <select id="cType"><option value="">Choose a promo type&hellip;</option></select>
+              </label>
+              <p id="cTypeInfo" class="type-info" hidden></p>
+              <label>Face value (SGD) <span class="req">from the promo type, can be changed for this voucher</span>
+                <input id="cAmount" type="number" step="0.01" min="0.01" inputmode="decimal"></label>
+              <label>Customer name <input id="cName" maxlength="80" required></label>
+              <label>Customer email <span class="req">optional, sends the voucher by email</span> <input id="cEmail" type="email" maxlength="254"></label>
+              <label>Expiry date <span class="req">optional, default is the promo type's validity</span> <input id="cExpires" type="date" placeholder="Use the promo type's validity"></label>
+              <label>Reason / reference <input id="cReason" maxlength="200" required placeholder="e.g. Birthday month, guest John Tan"></label>
+              <button type="submit" class="btn btn-block"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1.5-4-6-4-5 0M12 8c1.5-4 6-4 5 0"/></svg>Issue voucher</button>
+              <p id="compErr" class="err" role="alert"></p>
+            </form>
+            <div id="compResult" class="result" hidden></div>
+          </div>
+
+          <div class="card" data-panel="types" role="tabpanel" hidden>
+            <div class="card-head">
+              <div>
+                <h2 id="ptTitle">Add a promo type</h2>
+                <p class="hint">For example "Birthday $50 Off": prefix BDAY, face value 50, minimum spend 200. Vouchers already issued keep their original values.</p>
+              </div>
+            </div>
+            <form id="ptForm" class="user-form" novalidate>
+              <label>Voucher name / campaign <input id="ptName" maxlength="60" placeholder="e.g. Birthday $50 Off"></label>
+              <label>Code prefix <input id="ptPrefix" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="e.g. BDAY"></label>
+              <label>Face value (SGD) <input id="ptValue" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="50.00"></label>
+              <label>Min. spend (SGD) <input id="ptMin" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00 = none"></label>
+              <label>Valid for
+                <span class="duration">
+                  <input id="ptVal" type="number" min="1" step="1" aria-label="Validity length" value="3">
+                  <select id="ptUnit" aria-label="Validity unit"><option value="days">Days</option><option value="months" selected>Months</option><option value="years">Years</option></select>
+                </span>
+              </label>
+              <div class="pt-actions">
+                <button type="submit" class="btn" id="ptSubmit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add promo type</button>
+                <button type="button" class="ghost" id="ptCancel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Cancel</button>
+              </div>
+            </form>
+            <p id="ptErr" class="err" role="alert"></p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Voucher name / campaign</th><th>Prefix</th><th class="num">Face value</th><th class="num">Min. spend</th><th>Valid for</th><th>Status</th><th class="num">Actions</th></tr></thead>
+                <tbody id="ptRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Complimentary: one-off goodwill vouchers (custom value, no promo type, no minimum spend) -->
       <section class="view" id="view-complimentary" hidden>
         <div class="card narrow">
-          <h2 style="margin-top:0">Issue a complimentary voucher</h2>
-          <p class="hint">No payment is taken. Every complimentary voucher is recorded in the audit log with its reason.</p>
-          <form id="compForm" novalidate>
-            <label>Amount (SGD) <input id="cAmount" type="number" step="0.01" min="0.01" required></label>
-            <label>Recipient name <input id="cName" maxlength="80" required></label>
-            <label>Recipient email (optional, sends the voucher by email) <input id="cEmail" type="email" maxlength="254"></label>
-            <label>Expiry date (optional, default is the standard validity) <input id="cExpires" type="date"></label>
-            <label>Reason or campaign reference <input id="cReason" maxlength="200" required></label>
-            <button type="submit" class="btn">Issue voucher</button>
-            <p id="compErr" class="err" role="alert"></p>
+          <p class="hint">A one-off goodwill gesture for a guest: service recovery, VIP, partner and so on. No payment and no minimum spend.
+            The reason is recorded in the audit log. For campaigns with fixed terms (e.g. birthday offers), use Promo vouchers.</p>
+          <form id="gForm" novalidate>
+            <label>Value (SGD) <input id="gAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="e.g. 80.00"></label>
+            <label>Guest name <input id="gName" maxlength="80" placeholder="e.g. John Tan"></label>
+            <label>Guest email <span class="req">optional, sends the voucher by email</span> <input id="gEmail" type="email" maxlength="254"></label>
+            <label>Voucher name <span class="req">optional, default "Complimentary voucher"</span>
+              <input id="gVoucherName" maxlength="60" placeholder="e.g. Service recovery"></label>
+            <label>Expiry date <span class="req">optional, default is the standard validity</span> <input id="gExpires" type="date" placeholder="Use the standard validity"></label>
+            <label>Reason <input id="gReason" maxlength="200" placeholder="e.g. Long wait for mains on 28 Dec, table 12"></label>
+            <button type="submit" class="btn btn-block"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-1.5-4-6-4-5 0M12 8c1.5-4 6-4 5 0"/></svg>Issue complimentary voucher</button>
+            <p id="gErr" class="err" role="alert"></p>
           </form>
-          <div id="compResult" class="result" hidden></div>
+          <div id="gResult" class="result" hidden></div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section class="view stack" id="view-reports" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Export for finance</h2>
+              <p class="hint">Choose a period (Singapore dates, both days included). Excel files come with a styled header, filters and number columns ready to total; CSV opens in any spreadsheet app.</p>
+            </div>
+          </div>
+          <div class="date-range">
+            <label>From <input id="repFrom" type="date" data-required></label>
+            <label>To <input id="repTo" type="date" data-required></label>
+            <label>Voucher status (voucher export only)
+              <select id="repStatus">
+                <option value="">All statuses</option>
+                <option value="active">Issued (not used yet)</option>
+                <option value="partially_redeemed">Active (partly used)</option>
+                <option value="fully_redeemed">Redeemed</option>
+                <option value="expired">Expired</option>
+                <option value="cancelled">Voided</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </label>
+          </div>
+          <div class="presets">
+            <button type="button" class="small" data-preset="today">Today</button>
+            <button type="button" class="small" data-preset="this-month">This month</button>
+            <button type="button" class="small" data-preset="last-month">Last month</button>
+            <button type="button" class="small" data-preset="this-year">This year</button>
+          </div>
+          <div class="stats report-stats">
+            <div class="stat"><span>Sold</span><b id="rpSold">-</b><small id="rpSoldCount"></small></div>
+            <div class="stat"><span>Free promo issued</span><b id="rpPromo">-</b><small id="rpPromoCount"></small></div>
+            <div class="stat"><span>Complimentary issued</span><b id="rpComp">-</b><small id="rpCompCount"></small></div>
+            <div class="stat accent"><span>Redeemed</span><b id="rpRedeemed">-</b><small id="rpRedeemedCount"></small></div>
+            <div class="stat"><span>Voided / refunded</span><b id="rpVoid">-</b><small id="rpNoBill"></small></div>
+          </div>
+          <div class="downloads">
+            <div class="dl-group">
+              <span class="dl-title">Vouchers issued</span>
+              <div class="dl-buttons">
+                <button type="button" class="btn" id="dlVouchers" data-kind="vouchers" data-ext="xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Excel (.xlsx)</button>
+                <button type="button" class="ghost" id="dlVouchersCsv" data-kind="vouchers" data-ext="csv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CSV</button>
+              </div>
+            </div>
+            <div class="dl-group">
+              <span class="dl-title">Redemptions <span class="muted">(reconciliation)</span></span>
+              <div class="dl-buttons">
+                <button type="button" class="btn" id="dlRedemptions" data-kind="redemptions" data-ext="xlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Excel (.xlsx)</button>
+                <button type="button" class="ghost" id="dlRedemptionsCsv" data-kind="redemptions" data-ext="csv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CSV</button>
+              </div>
+            </div>
+          </div>
+          <p id="repErr" class="err" role="alert"></p>
+          <p class="hint"><b>Redemptions</b> (for reconciliation): Voucher Code / Serial No., Voucher Name / Campaign, Voucher Type, Status, Face Value,
+            Min. Spend, Issue Date, Expiry Date, Customer Name / Email, Redemption Date &amp; Time, POS Receipt / Check No., Bill Amount,
+            Redeemed By (Staff Name / ID), Remarks, plus amount applied, balance after and bill photo.
+            <b>Vouchers issued</b>: the same voucher columns with amount redeemed, balance, issuer and reasons.</p>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section class="view stack" id="view-users" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Add a user</h2>
+              <p class="hint">Operations: staff portal, look up and redeem. Marketing: promo types, free promo and complimentary vouchers.
+                Finance: records, exports, void, refund and amend. Admin: everything, including settings and users.</p>
+            </div>
+          </div>
+          <form id="userForm" class="user-form" novalidate>
+            <label>Full name <input id="uFull" maxlength="60" autocomplete="off" placeholder="e.g. Alex Tan"></label>
+            <label>Username <input id="uName" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. maria"></label>
+            <label>Role
+              <select id="uRole">
+                <option value="operations">Operations</option>
+                <option value="marketing">Marketing</option>
+                <option value="finance">Finance</option>
+                <option value="admin">Admin</option>
+              </select>
+            </label>
+            <label>Password (10+ characters) <input id="uPass" type="text" autocomplete="new-password" spellcheck="false"></label>
+            <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7 1.6 0 3 .5 4.2 1.3M18 15v6M15 18h6"/></svg>Add user</button>
+          </form>
+          <p id="userErr" class="err" role="alert"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>All users</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Staff ID</th><th>Name</th><th>Username</th><th>Role</th><th>Access</th><th>Added</th><th class="num">Actions</th></tr></thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+          <p class="hint">Changes apply immediately. Disabling a user or resetting their password signs them out on every device. Disable blocks sign-in until you enable them again; Delete removes the account for good, while keeping their past redemptions and history.</p>
         </div>
       </section>
 
       <!-- Settings -->
       <section class="view" id="view-settings" hidden>
         <div class="settings-wrap stack">
+          <nav class="subtabs" role="tablist" aria-label="Settings sections">
+            <a href="#settings/add" class="subtab" role="tab" data-tab="add">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add amounts</a>
+            <a href="#settings/amounts" class="subtab" role="tab" data-tab="amounts">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></svg>Gift card amounts<span class="subtab-count" id="tabCountAmounts"></span></a>
+            <a href="#settings/rules" class="subtab" role="tab" data-tab="rules">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Redemption rules</a>
+            <a href="#settings/validity" class="subtab" role="tab" data-tab="validity">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Default validity</a>
+          </nav>
 
           <!-- Add amounts: one or many at once -->
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>Add gift card amounts</h2>
-                <p class="hint">Add a single amount, or several at once. Every amount you add here gets the validity you choose below.</p>
-              </div>
-            </div>
+          <div class="card" data-panel="add" role="tabpanel">
+            <p class="hint">Add a single amount, or several at once. Every amount you add here gets the validity you choose below.</p>
             <form id="addForm" novalidate>
               <label class="field-title" for="amtInput">Amounts (SGD)</label>
               <div class="chip-input" id="chipBox">
@@ -206,16 +405,15 @@
               </div>
               <p class="hint">Counted from the day the voucher is issued. A month is 30 days and a year is 365 days.</p>
 
-              <button type="submit" class="btn" id="addBtn">Add amount</button>
+              <button type="submit" class="btn" id="addBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add amount</button>
               <p id="addErr" class="err" role="alert"></p>
             </form>
           </div>
 
           <!-- Amounts list with single and bulk actions -->
-          <div class="card">
+          <div class="card" data-panel="amounts" role="tabpanel" hidden>
             <div class="card-head">
               <div>
-                <h2>Gift card amounts</h2>
                 <p class="hint">Amounts on sale appear on the gift card page. Changes apply to new purchases only.</p>
               </div>
               <span class="muted" id="denomCount"></span>
@@ -248,14 +446,16 @@
             <p id="denomErr" class="err" role="alert"></p>
           </div>
 
+          <!-- Redemption rules -->
+          <div class="card" data-panel="rules" role="tabpanel" hidden>
+            <p class="hint">Staff must always enter the restaurant bill number. You can also require a photo of the bill.</p>
+            <label class="inline-check"><input type="checkbox" id="ruleBillPhoto"> Require a photo of the bill for every redemption</label>
+            <p id="ruleErr" class="err" role="alert"></p>
+          </div>
+
           <!-- Default validity -->
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>Default validity</h2>
-                <p class="hint">Used for complimentary vouchers, and pre-filled when you add new amounts.</p>
-              </div>
-            </div>
+          <div class="card" data-panel="validity" role="tabpanel" hidden>
+            <p class="hint">Used for complimentary vouchers, and pre-filled when you add new amounts.</p>
             <form id="defaultForm" class="inline-form" novalidate>
               <div class="duration">
                 <input id="defVal" type="number" min="1" step="1" aria-label="Default validity length">
@@ -263,7 +463,7 @@
                   <option value="days">Days</option><option value="months">Months</option><option value="years">Years</option>
                 </select>
               </div>
-              <button type="submit" class="btn">Save default</button>
+              <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save default</button>
             </form>
             <p id="defErr" class="err" role="alert"></p>
           </div>
@@ -273,9 +473,12 @@
       <!-- Audit -->
       <section class="view" id="view-audit" hidden>
         <div class="card">
+          <div class="toolbar">
+            <input id="auditSearch" type="search" placeholder="Search by user, role or action" aria-label="Search the audit log">
+          </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>When</th><th>Action</th><th>Voucher</th><th>By</th><th>Details</th></tr></thead>
+              <thead><tr><th>When</th><th>Action</th><th>Voucher</th><th>By</th><th>Role</th><th>Details</th></tr></thead>
               <tbody id="auditRows"></tbody>
             </table>
           </div>
@@ -288,7 +491,7 @@
   <div id="drawer" class="drawer" hidden>
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="dCode">
       <div class="drawer-top">
-        <div class="voucher-head" style="gap:12px"><span class="code" id="dCode"></span><span id="dStatus"></span></div>
+        <div class="voucher-head" style="gap:12px"><span class="copyable"><span class="code" id="dCode"></span><button type="button" class="copy-btn" id="dCodeCopy" title="Copy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></span><span id="dStatus"></span></div>
         <button type="button" class="drawer-close" id="drawerClose" aria-label="Close">&times;</button>
       </div>
       <div class="card">
@@ -297,15 +500,29 @@
         <div class="progress"><span id="dProgress" style="width:0"></span></div>
         <p class="message-quote" id="dMessage" hidden></p>
         <dl class="facts" id="dFacts"></dl>
-        <div class="actions-row" id="dLinkRow" hidden style="margin-bottom:12px">
-          <button type="button" class="ghost link-btn-icon" id="dLinkBtn" title="Copy the customer's voucher link to resend it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Customer link</button>
+        <div class="drawer-actions">
+        <div class="actions-row" id="dLinkRow" hidden>
+          <button type="button" class="ghost" id="dLinkBtn" title="Copy the customer's voucher link to resend it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>Customer link</button>
         </div>
         <div class="actions-row" id="dActions"></div>
+        </div>
+        <form id="amendForm" class="amend-form" novalidate hidden>
+          <h2 style="margin-top:0">Amend voucher</h2>
+          <label>Valid until <input id="aExpires" type="date" data-required></label>
+          <label>Recipient name <input id="aName" maxlength="80"></label>
+          <label>Recipient email <input id="aEmail" type="email" maxlength="254"></label>
+          <label>Reason (recorded in the audit log) <input id="aReason" maxlength="200"></label>
+          <div class="row">
+            <button type="submit" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save changes</button>
+            <button type="button" class="ghost" id="amendCancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Cancel</button>
+          </div>
+          <p id="amendErr" class="err" role="alert"></p>
+        </form>
       </div>
       <div class="card d-extra">
         <div class="card-head"><h2>Redemptions</h2></div>
         <div class="table-wrap"><table>
-          <thead><tr><th>When</th><th class="num">Amount</th><th class="num">Balance after</th><th>Staff</th></tr></thead>
+          <thead><tr><th>When</th><th class="num">Amount</th><th class="num">Balance after</th><th>Receipt no.</th><th class="num">Bill amount</th><th>Photo</th><th>Redeemed by</th><th class="wrap">Remarks</th></tr></thead>
           <tbody id="dRedemptions"></tbody>
         </table></div>
       </div>
@@ -328,6 +545,10 @@
   <script src="../js/auth-ui.js"></script>
   <script src="../js/skeleton.js"></script>
   <script src="../js/link-share.js"></script>
+  <script src="../js/confirm.js"></script>
+  <script src="../js/copy.js"></script>
+  <script src="../js/user-menu.js"></script>
+  <script src="../js/datepicker.js"></script>
   <script src="../js/admin.js"></script>
 </body>
 </html>

@@ -12,9 +12,8 @@
   <link rel="stylesheet" href="css/staff.css">
 </head>
 <body class="voucher-page">
-  <header class="staff-top">
-    <a href="gift-cards.html" class="staff-brand">Sospiri</a>
-    <a href="gift-cards.html">Gift Cards</a>
+  <header class="staff-top is-centered">
+    <span class="staff-brand">Sospiri</span>
   </header>
 
   <main class="staff-main">
@@ -27,15 +26,23 @@
         <h1 class="script" id="amount"></h1>
 
         <dl class="facts">
+          <dt>Voucher</dt><dd id="vname"></dd>
           <dt>Code</dt><dd id="code"></dd>
           <dt>Balance</dt><dd id="balance"></dd>
           <dt>Status</dt><dd id="status"></dd>
           <dt>Valid until</dt><dd id="expires"></dd>
           <dt>For</dt><dd id="recipient"></dd>
+          <dt id="minSpendLabel" hidden>Min. spend</dt><dd id="minSpend" hidden></dd>
         </dl>
         <blockquote id="message" hidden></blockquote>
 
-        <div class="qr-box">
+        <div id="notice" class="voucher-notice" role="status" hidden>
+          <b id="noticeTitle"></b>
+          <p id="noticeReason"></p>
+          <p>If you have any questions, please contact Sospiri.</p>
+        </div>
+
+        <div class="qr-box" id="qrBox">
           <canvas id="qr" width="260" height="260" aria-label="Voucher QR code"></canvas>
           <p>Show this QR code to our staff at the restaurant.</p>
         </div>
@@ -101,6 +108,11 @@
         $('content').hidden = false;
         $('amount').textContent = money(v.amount_cents);
         $('code').textContent = v.code;
+        $('vname').textContent = v.voucher_name || 'Sospiri Gift Card';
+        if (v.min_spend_cents) {
+          $('minSpend').textContent = money(v.min_spend_cents) + ' bill required';
+          $('minSpend').hidden = false; $('minSpendLabel').hidden = false;
+        }
         $('balance').textContent = money(v.balance_cents);
         $('status').textContent = LABELS[v.status] || v.status;
         $('expires').textContent = fmt(v.expires_at);
@@ -109,7 +121,16 @@
           $('message').textContent = '\u201C' + v.personal_message + '\u201D';
           $('message').hidden = false;
         }
-        drawQR(location.origin + '/staff/redeem.html?t=' + encodeURIComponent(token));
+        // A voided or refunded voucher can no longer be used: show why, and no QR code.
+        if (v.status === 'cancelled' || v.status === 'refunded') {
+          $('noticeTitle').textContent = v.status === 'cancelled' ? 'This voucher has been cancelled.' : 'This voucher has been refunded.';
+          $('noticeReason').textContent = v.status_reason ? 'Reason: ' + v.status_reason : '';
+          $('noticeReason').hidden = !v.status_reason;
+          $('notice').hidden = false;
+          $('qrBox').hidden = true;
+        } else {
+          drawQR(location.origin + '/staff/redeem.html?t=' + encodeURIComponent(token));
+        }
         document.title = 'Sospiri Gift Card \u00B7 ' + v.code;
       }).catch(function (err) {
         $('loading').hidden = true;

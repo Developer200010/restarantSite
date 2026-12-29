@@ -153,8 +153,10 @@
 
   function reissue() {
     if (busy) return;
-    if (!window.confirm('Create a new link for ' + opts.code + '? The old link and QR code will stop working.')) return;
-    load(true);
+    SospiriConfirm.open({
+      title: 'Create a new link?', message: 'For ' + opts.code + '. The old link and QR code will stop working.',
+      confirmLabel: 'Create new link', danger: true
+    }).then(function (ok) { if (ok) load(true); });
   }
 
   function open(options) {
